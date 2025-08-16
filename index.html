@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Body Mini Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+                 body {
+             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+             min-height: 100vh;
+             padding: 20px;
+             margin: 0;
+             position: relative;
+             overflow-x: hidden;
+         }
+         
+         body::before {
+             content: '';
+             position: fixed;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: 
+                 radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                 radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                 radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+             pointer-events: none;
+             z-index: -1;
+         }
+        
+                 .container {
+             background: rgba(255, 255, 255, 0.95);
+             backdrop-filter: blur(20px);
+             border-radius: 2rem;
+             padding: 3rem;
+             max-width: 800px;
+             margin: 0 auto;
+             text-align: center;
+             box-shadow: 
+                 0 25px 50px rgba(0,0,0,0.15),
+                 0 0 0 1px rgba(255,255,255,0.3);
+             border: 2px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .container::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 4px;
+             background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+             animation: shimmer 3s linear infinite;
+         }
+        
+                 h1 {
+             background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+             -webkit-background-clip: text;
+             -webkit-text-fill-color: transparent;
+             background-clip: text;
+             font-size: 3rem;
+             margin-bottom: 2rem;
+             font-weight: 800;
+             text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+             letter-spacing: -0.02em;
+         }
+        
+        .game-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        @media (min-width: 640px) {
+            .game-selector {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+                 .game-card {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 2rem;
+             border-radius: 1.5rem;
+             cursor: pointer;
+             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+             border: 2px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .game-card::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .game-card:hover {
+             transform: translateY(-8px) scale(1.02);
+             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+         }
+         
+         .game-card:hover::before {
+             transform: translateY(0);
+         }
+        
+                 .game-icon {
+             font-size: 3rem;
+             margin-bottom: 1rem;
+             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+             animation: float 3s ease-in-out infinite;
+         }
+         
+         @keyframes float {
+             0%, 100% { transform: translateY(0px); }
+             50% { transform: translateY(-10px); }
+         }
+        
+                 .back-button {
+             background: linear-gradient(135deg, #ed8936, #dd6b20);
+             color: white;
+             padding: 1rem 2rem;
+             border-radius: 1rem;
+             border: none;
+             cursor: pointer;
+             margin-bottom: 1.5rem;
+             font-weight: 600;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(237, 137, 54, 0.3);
+             border: 2px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .back-button::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .back-button:hover {
+             transform: translateY(-3px) scale(1.05);
+             box-shadow: 0 15px 35px rgba(237, 137, 54, 0.4);
+         }
+         
+         .back-button:hover::before {
+             transform: translateY(0);
+         }
+        
+        .hidden { display: none; }
+        
+        .option-button {
+            background: #4299e1;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        @media (min-width: 640px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+         .system-selector {
+             display: grid;
+             grid-template-columns: 1fr;
+             gap: 1rem;
+             margin: 2rem 0;
+         }
+         
+         @media (min-width: 640px) {
+             .system-selector {
+                 grid-template-columns: repeat(2, 1fr);
+             }
+         }
+         
+         @media (min-width: 768px) {
+             .system-selector {
+                 grid-template-columns: repeat(3, 1fr);
+             }
+         }
+         
+         .system-card {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 1.5rem;
+             border-radius: 1rem;
+             cursor: pointer;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+             border: 2px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .system-card::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .system-card:hover {
+             transform: translateY(-5px) scale(1.02);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+         }
+         
+         .system-card:hover::before {
+             transform: translateY(0);
+         }
+         
+         .system-icon {
+             font-size: 3rem;
+             margin-bottom: 1rem;
+             animation: pulse 2s infinite;
+         }
+         
+         .system-card h3 {
+             font-size: 1.2rem;
+             margin-bottom: 0.5rem;
+             font-weight: 600;
+         }
+         
+         .system-card p {
+             font-size: 0.9rem;
+             opacity: 0.9;
+         }
+        
+                 .start-button {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             color: white;
+             padding: 1.2rem 2.5rem;
+             border-radius: 1rem;
+             border: none;
+             cursor: pointer;
+             font-size: 1.2rem;
+             font-weight: 700;
+             margin-top: 1.5rem;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+             border: 2px solid rgba(255,255,255,0.3);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .start-button::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .start-button:hover {
+             transform: translateY(-3px) scale(1.05);
+             box-shadow: 0 15px 35px rgba(72, 187, 120, 0.5);
+         }
+         
+         .start-button:hover::before {
+             transform: translateY(0);
+         }
+        
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .correct {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .incorrect {
+            background: #f56565;
+            color: white;
+        }
+        
+                 .matching-grid {
+             display: grid;
+             grid-template-columns: repeat(4, 1fr);
+             gap: 1rem;
+             margin: 2rem 0;
+             padding: 1rem;
+             background: rgba(255,255,255,0.1);
+             border-radius: 1.5rem;
+             backdrop-filter: blur(10px);
+             border: 2px solid rgba(255,255,255,0.2);
+         }
+        
+                 .card {
+             aspect-ratio: 1;
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             border-radius: 1.5rem;
+             cursor: pointer;
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             font-size: 2.5rem;
+             color: white;
+             font-weight: 700;
+             transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+             border: 3px solid rgba(255,255,255,0.3);
+             position: relative;
+             overflow: hidden;
+             transform-style: preserve-3d;
+             perspective: 1000px;
+         }
+        
+                         .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+        
+                 .card:hover {
+             transform: scale(1.08);
+             box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+         }
+        
+        .card:hover::before {
+            transform: translateY(0);
+        }
+        
+                 .card.flipped {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             transform: rotateY(180deg);
+             box-shadow: 0 15px 35px rgba(72, 187, 120, 0.6);
+             animation: flipCard 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+             border-color: rgba(72, 187, 120, 0.5);
+         }
+        
+                 .card.matched {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             animation: celebrate 0.8s ease;
+             box-shadow: 0 20px 40px rgba(72, 187, 120, 0.6);
+             transform: scale(1.05);
+             border-color: rgba(72, 187, 120, 0.5);
+         }
+        
+        @keyframes flipCard {
+            0% { 
+                transform: rotateY(0deg) scale(1);
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            }
+            50% { 
+                transform: rotateY(90deg) scale(1.1);
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+            }
+            100% { 
+                transform: rotateY(180deg) scale(1);
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+            }
+        }
+        
+        @keyframes celebrate {
+            0% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+            }
+            25% { 
+                transform: scale(1.1) rotate(-5deg);
+                box-shadow: 0 12px 35px rgba(72, 187, 120, 0.6);
+            }
+            50% { 
+                transform: scale(1.15) rotate(0deg);
+                box-shadow: 0 15px 40px rgba(72, 187, 120, 0.8);
+            }
+            75% { 
+                transform: scale(1.1) rotate(5deg);
+                box-shadow: 0 12px 35px rgba(72, 187, 120, 0.6);
+            }
+            100% { 
+                transform: scale(1.05) rotate(0deg);
+                box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        /* เพิ่มเอฟเฟกต์แสงเมื่อการ์ดถูกพลิก */
+        .card.flipping {
+            animation: flipInProgress 0.3s ease;
+        }
+        
+        @keyframes flipInProgress {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        /* เพิ่มเอฟเฟกต์แสงเมื่อการ์ดถูกจับคู่ */
+        .card.matched::after {
+            content: '✨';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 1.5rem;
+            animation: sparkle 1s ease-in-out infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+
+        
+        .lives {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+                 .heart {
+             color: #ef4444;
+             font-size: 1.8rem;
+             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+             animation: heartbeat 2s ease-in-out infinite;
+         }
+         
+         .heart.empty {
+             color: #d1d5db;
+             animation: none;
+         }
+         
+         @keyframes heartbeat {
+             0%, 100% { transform: scale(1); }
+             50% { transform: scale(1.1); }
+         }
+        
+                 .treasure-game {
+             position: relative;
+             height: 400px;
+             background: linear-gradient(to bottom, #8B4513 0%, #654321 100%);
+             border-radius: 1.5rem;
+             overflow: hidden;
+             margin: 1.5rem 0;
+             cursor: crosshair;
+             box-shadow: 
+                 0 20px 40px rgba(0,0,0,0.3),
+                 inset 0 2px 4px rgba(255,255,255,0.1);
+             border: 3px solid rgba(255,255,255,0.2);
+         }
+        
+        .treasure-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            height: 100%;
+            width: 100%;
+        }
+        
+                 .treasure-cell {
+             border: 2px solid rgba(255,255,255,0.1);
+             background: linear-gradient(135deg, #8B4513, #A0522D);
+             cursor: pointer;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             display: flex;
+             align-items: center;
+             justify-content: center;
+             font-size: 1.2rem;
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .treasure-cell::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.3s ease;
+         }
+        
+                 .treasure-cell:hover {
+             background: linear-gradient(135deg, #A0522D, #CD853F);
+             transform: scale(1.05);
+             box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+         }
+         
+         .treasure-cell:hover::before {
+             transform: translateY(0);
+         }
+        
+        .treasure-cell.dug {
+            background: #654321;
+        }
+        
+                 .treasure-cell.found {
+             background: linear-gradient(135deg, #FFD700, #FFA500);
+             animation: glow 1s ease-in-out infinite alternate;
+             border-color: rgba(255, 215, 0, 0.5);
+             box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+         }
+        
+                 .treasure-cell.found[data-treasure-type="other"] {
+             background: linear-gradient(135deg, #FF6B6B, #FF4757);
+             animation: glowRed 1s ease-in-out infinite alternate;
+             border-color: rgba(255, 107, 107, 0.5);
+             box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+         }
+        
+                 @keyframes glowRed {
+             from { 
+                 box-shadow: 0 0 10px #FF6B6B, 0 0 20px #FF6B6B; 
+                 transform: scale(1);
+             }
+             to { 
+                 box-shadow: 0 0 20px #FF6B6B, 0 0 40px #FF6B6B; 
+                 transform: scale(1.02);
+             }
+         }
+        
+        .treasure-cell.rock {
+            background: #696969;
+            cursor: not-allowed;
+        }
+        
+                 @keyframes glow {
+             from { 
+                 box-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700; 
+                 transform: scale(1);
+             }
+             to { 
+                 box-shadow: 0 0 20px #FFD700, 0 0 40px #FFD700; 
+                 transform: scale(1.02);
+             }
+         }
+        
+                 @keyframes popupAppear {
+             from {
+                 opacity: 0;
+                 transform: translate(-50%, -50%) scale(0.7) rotate(-5deg);
+             }
+             to {
+                 opacity: 1;
+                 transform: translate(-50%, -50%) scale(1) rotate(0deg);
+             }
+         }
+        
+                 @keyframes pulse {
+             0%, 100% { transform: scale(1); }
+             50% { transform: scale(1.08); }
+         }
+        
+                 .treasure-info {
+             background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+             backdrop-filter: blur(20px);
+             border-radius: 1.5rem;
+             padding: 2rem;
+             margin: 1.5rem 0;
+             text-align: center;
+             box-shadow: 
+                 0 20px 40px rgba(0,0,0,0.1),
+                 0 0 0 1px rgba(255,255,255,0.3);
+             border: 2px solid rgba(255,255,255,0.3);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .treasure-info::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 4px;
+             background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+             animation: shimmer 3s linear infinite;
+         }
+        
+                 .treasure-info h3 {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             -webkit-background-clip: text;
+             -webkit-text-fill-color: transparent;
+             background-clip: text;
+             font-size: 1.5rem;
+             margin-bottom: 1rem;
+             font-weight: 700;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+         }
+        
+                 .treasure-info p {
+             color: #4a5568;
+             margin-bottom: 1.5rem;
+             line-height: 1.6;
+             font-size: 1rem;
+         }
+         
+         .stats-container {
+             display: flex;
+             justify-content: space-between;
+             margin: 1rem 0;
+             flex-wrap: wrap;
+             gap: 0.5rem;
+         }
+         
+         .stat-box {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 0.75rem 1rem;
+             border-radius: 0.75rem;
+             text-align: center;
+             min-width: 120px;
+             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+             border: 2px solid rgba(255,255,255,0.2);
+         }
+         
+         .stat-box.score {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+         }
+         
+         .stat-box.lives {
+             background: linear-gradient(135deg, #ed8936, #dd6b20);
+         }
+         
+         .stat-box.quest {
+             background: linear-gradient(135deg, #4299e1, #3182ce);
+         }
+         
+         .stat-label {
+             font-size: 0.875rem;
+             opacity: 0.9;
+             margin-bottom: 0.25rem;
+         }
+         
+         .stat-value {
+             font-size: 1.25rem;
+             font-weight: 600;
+         }
+         
+         /* Quiz Game UI Improvements */
+         .quiz-header {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 2rem;
+             border-radius: 1.5rem;
+             margin-bottom: 2rem;
+             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .quiz-header::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .quiz-header:hover::before {
+             transform: translateY(0);
+         }
+         
+         .quiz-header h2 {
+             font-size: 2.5rem;
+             margin-bottom: 0.5rem;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+         }
+         
+         .quiz-header p {
+             font-size: 1.1rem;
+             opacity: 0.9;
+         }
+         
+         .quiz-stats {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+             gap: 1rem;
+             margin: 2rem 0;
+         }
+         
+         .quiz-stat {
+             background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+             backdrop-filter: blur(10px);
+             padding: 1.5rem;
+             border-radius: 1rem;
+             text-align: center;
+             box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+             border: 2px solid rgba(255,255,255,0.3);
+             transition: all 0.3s ease;
+         }
+         
+         .quiz-stat:hover {
+             transform: translateY(-5px);
+             box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+         }
+         
+         .quiz-stat-label {
+             font-size: 0.9rem;
+             color: #4a5568;
+             margin-bottom: 0.5rem;
+             font-weight: 600;
+             text-transform: uppercase;
+             letter-spacing: 0.5px;
+         }
+         
+         .quiz-stat-value {
+             font-size: 2rem;
+             font-weight: 700;
+             color: #2d3748;
+         }
+         
+         .question-container {
+             background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+             backdrop-filter: blur(20px);
+             padding: 3rem;
+             border-radius: 2rem;
+             margin: 2rem 0;
+             box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+             border: 2px solid rgba(255,255,255,0.3);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .question-container::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 4px;
+             background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+             animation: shimmer 2s linear infinite;
+         }
+         
+         @keyframes shimmer {
+             0% { transform: translateX(-100%); }
+             100% { transform: translateX(100%); }
+         }
+         
+         @keyframes float {
+             0%, 100% { transform: translateY(0px); }
+             50% { transform: translateY(-10px); }
+         }
+         
+         .question-display {
+             font-size: 1.8rem;
+             color: #2d3748;
+             margin-bottom: 2.5rem;
+             line-height: 1.7;
+             font-weight: 700;
+             text-align: center;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+         }
+         
+         .options-container {
+             display: grid;
+             grid-template-columns: 1fr;
+             gap: 1rem;
+             margin: 2rem 0;
+         }
+         
+         @media (min-width: 640px) {
+             .options-container {
+                 grid-template-columns: 1fr 1fr;
+             }
+         }
+         
+         .option-button {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 1.8rem 2.5rem;
+             border-radius: 1.2rem;
+             border: none;
+             cursor: pointer;
+             font-size: 1.2rem;
+             font-weight: 700;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+             position: relative;
+             overflow: hidden;
+             border: 3px solid rgba(255,255,255,0.3);
+         }
+         
+         .option-button::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .option-button:hover {
+             transform: translateY(-5px) scale(1.05);
+             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.5);
+         }
+         
+         .option-button:hover::before {
+             transform: translateY(0);
+         }
+         
+         .option-button:active {
+             transform: translateY(-2px) scale(1.02);
+         }
+         
+         .option-button:disabled {
+             opacity: 0.6;
+             cursor: not-allowed;
+             transform: none;
+             pointer-events: none;
+         }
+         
+         .option-button:disabled:hover {
+             transform: none;
+             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+         }
+         
+         .feedback {
+             margin-top: 2.5rem;
+             padding: 1.5rem;
+             border-radius: 1.5rem;
+             font-weight: 700;
+             font-size: 1.3rem;
+             text-align: center;
+             animation: feedbackAppear 0.6s ease;
+             box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .feedback::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 4px;
+             background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+             animation: shimmer 2s linear infinite;
+         }
+         
+         @keyframes feedbackAppear {
+             from {
+                 opacity: 0;
+                 transform: translateY(20px) scale(0.9);
+             }
+             to {
+                 opacity: 1;
+                 transform: translateY(0) scale(1);
+             }
+         }
+         
+         .correct {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             color: white;
+             box-shadow: 0 15px 35px rgba(72, 187, 120, 0.5);
+             border: 3px solid rgba(255,255,255,0.4);
+             animation: correctPulse 2s ease-in-out infinite;
+         }
+         
+         @keyframes correctPulse {
+             0%, 100% { transform: scale(1); }
+             50% { transform: scale(1.02); }
+         }
+         
+         .incorrect {
+             background: linear-gradient(135deg, #f56565, #e53e3e);
+             color: white;
+             box-shadow: 0 15px 35px rgba(245, 101, 101, 0.5);
+             border: 3px solid rgba(255,255,255,0.4);
+             animation: incorrectShake 0.5s ease-in-out;
+         }
+         
+         @keyframes incorrectShake {
+             0%, 100% { transform: translateX(0); }
+             25% { transform: translateX(-5px); }
+             75% { transform: translateX(5px); }
+         }
+         
+         .next-button {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             color: white;
+             padding: 1.5rem 3rem;
+             border-radius: 1.5rem;
+             border: none;
+             cursor: pointer;
+             font-size: 1.3rem;
+             font-weight: 800;
+             margin-top: 2.5rem;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 15px 35px rgba(72, 187, 120, 0.5);
+             position: relative;
+             overflow: hidden;
+             border: 3px solid rgba(255,255,255,0.4);
+         }
+         
+         .next-button::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .next-button:hover {
+             transform: translateY(-5px) scale(1.08);
+             box-shadow: 0 25px 50px rgba(72, 187, 120, 0.6);
+         }
+         
+         .next-button:hover::before {
+             transform: translateY(0);
+         }
+         
+         .system-selector {
+             display: grid;
+             grid-template-columns: 1fr;
+             gap: 1.5rem;
+             margin: 2rem 0;
+         }
+         
+         @media (min-width: 640px) {
+             .system-selector {
+                 grid-template-columns: repeat(2, 1fr);
+             }
+         }
+         
+         @media (min-width: 768px) {
+             .system-selector {
+                 grid-template-columns: repeat(3, 1fr);
+             }
+         }
+         
+         .system-card {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 2rem;
+             border-radius: 1.5rem;
+             cursor: pointer;
+             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+             border: 3px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+             text-align: center;
+         }
+         
+         .system-card::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .system-card:hover {
+             transform: translateY(-8px) scale(1.03);
+             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+         }
+         
+         .system-card:hover::before {
+             transform: translateY(0);
+         }
+         
+         .system-icon {
+             font-size: 4rem;
+             margin-bottom: 1.5rem;
+             animation: pulse 2s infinite;
+             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+         }
+         
+         /* Difficulty Selector Styles */
+         .difficulty-selector {
+             display: grid;
+             grid-template-columns: 1fr;
+             gap: 1.5rem;
+             margin: 2rem 0;
+         }
+         
+         @media (min-width: 640px) {
+             .difficulty-selector {
+                 grid-template-columns: repeat(3, 1fr);
+             }
+         }
+         
+         .difficulty-card {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 2rem;
+             border-radius: 1.5rem;
+             cursor: pointer;
+             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+             border: 3px solid rgba(255,255,255,0.2);
+             position: relative;
+             overflow: hidden;
+             text-align: center;
+         }
+         
+         .difficulty-card::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .difficulty-card:hover {
+             transform: translateY(-8px) scale(1.03);
+             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+         }
+         
+         .difficulty-card:hover::before {
+             transform: translateY(0);
+         }
+         
+         .difficulty-icon {
+             font-size: 4rem;
+             margin-bottom: 1.5rem;
+             animation: pulse 2s infinite;
+             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+         }
+         
+         .difficulty-card h3 {
+             font-size: 1.4rem;
+             margin-bottom: 1rem;
+             font-weight: 700;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+         }
+         
+         .difficulty-card p {
+             font-size: 1rem;
+             opacity: 0.9;
+             line-height: 1.5;
+         }
+         
+         .system-card h3 {
+             font-size: 1.4rem;
+             margin-bottom: 1rem;
+             font-weight: 700;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+         }
+         
+         .system-card p {
+             font-size: 1rem;
+             opacity: 0.9;
+             line-height: 1.5;
+         }
+         
+         .result-container {
+             background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+             backdrop-filter: blur(20px);
+             padding: 3rem;
+             border-radius: 2rem;
+             margin: 2rem 0;
+             box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+             border: 2px solid rgba(255,255,255,0.3);
+             text-align: center;
+         }
+         
+         .result-title {
+             font-size: 2.5rem;
+             color: #2d3748;
+             margin-bottom: 2rem;
+             font-weight: 700;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+         }
+         
+         .result-stats {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+             gap: 1.5rem;
+             margin: 2rem 0;
+         }
+         
+         .result-stat {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 1.5rem;
+             border-radius: 1rem;
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+         }
+         
+         .result-stat-label {
+             font-size: 1rem;
+             opacity: 0.9;
+             margin-bottom: 0.5rem;
+         }
+         
+         .result-stat-value {
+             font-size: 1.5rem;
+             font-weight: 700;
+         }
+         
+         .result-buttons {
+             display: flex;
+             gap: 1.5rem;
+             justify-content: center;
+             flex-wrap: wrap;
+             margin-top: 2rem;
+         }
+         
+         /* Quiz lives display */
+         #lives-display {
+             display: flex;
+             gap: 0.5rem;
+             justify-content: center;
+             align-items: center;
+         }
+         
+         #lives-display .heart {
+             font-size: 1.5rem;
+             filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+         }
+         
+         /* Runner Game Styles */
+         .runner-game {
+             position: relative;
+             height: 400px;
+             background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 100%);
+             border-radius: 1.5rem;
+             overflow: hidden;
+             margin: 1.5rem 0;
+             cursor: pointer;
+             box-shadow: 
+                 0 20px 40px rgba(0,0,0,0.3),
+                 inset 0 2px 4px rgba(255,255,255,0.1);
+             border: 3px solid rgba(255,255,255,0.2);
+         }
+         
+         .runner-player {
+             position: absolute;
+             bottom: 60px;
+             left: 50px;
+             font-size: 3rem;
+             z-index: 10;
+             transition: transform 0.1s ease;
+             transform: scaleX(-1); /* หันไปทางด้านขวา */
+         }
+         
+         .runner-player.jumping {
+             animation: jump 0.6s ease-out;
+         }
+         
+         @keyframes jump {
+             0%, 100% { transform: translateY(0); }
+             50% { transform: translateY(-120px); }
+         }
+         
+         .runner-ground {
+             position: absolute;
+             bottom: 0;
+             left: 0;
+             width: 100%;
+             height: 60px;
+             background: linear-gradient(to bottom, #8B4513, #A0522D);
+             border-top: 3px solid #654321;
+         }
+         
+         .runner-obstacle {
+             position: absolute;
+             bottom: 60px;
+             font-size: 2rem;
+             animation: moveLeft 2s linear infinite;
+         }
+         
+         .runner-obstacle.disease {
+             color: #FF6B6B;
+         }
+         
+         .runner-obstacle.organ {
+             color: #48BB78;
+         }
+         
+         @keyframes moveLeft {
+             from { right: -50px; }
+             to { right: 100%; }
+         }
+         
+         .runner-instructions {
+             text-align: center;
+             margin: 1rem 0;
+             padding: 1rem;
+             background: rgba(255,255,255,0.1);
+             border-radius: 1rem;
+             backdrop-filter: blur(10px);
+         }
+         
+         .runner-instructions p {
+             margin: 0.5rem 0;
+             color: #2D3748;
+             font-weight: 600;
+         }
+         
+         .fullscreen-button {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             border: none;
+             border-radius: 0.5rem;
+             padding: 0.5rem;
+             cursor: pointer;
+             font-size: 1.2rem;
+             transition: all 0.3s ease;
+             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+         }
+         
+         .fullscreen-button:hover {
+             transform: scale(1.1);
+             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+         }
+         
+         .runner-game.fullscreen {
+             position: fixed;
+             top: 0;
+             left: 0;
+             width: 100vw;
+             height: 100vh;
+             z-index: 9999;
+             border-radius: 0;
+             margin: 0;
+         }
+         
+         .runner-game.fullscreen .runner-player {
+             font-size: 4rem;
+         }
+         
+         .runner-game.fullscreen .runner-obstacle {
+             font-size: 2.5rem;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats {
+             position: fixed;
+             top: 20px;
+             left: 20px;
+             z-index: 10000;
+             background: rgba(0, 0, 0, 0.8);
+             color: white;
+             padding: 1rem;
+             border-radius: 1rem;
+             backdrop-filter: blur(10px);
+             border: 2px solid rgba(255, 255, 255, 0.3);
+             min-width: 200px;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats h3 {
+             margin: 0 0 1rem 0;
+             font-size: 1.2rem;
+             text-align: center;
+             color: #667eea;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats .stat-item {
+             display: flex;
+             justify-content: space-between;
+             margin: 0.5rem 0;
+             font-size: 1rem;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats .stat-label {
+             color: #a0aec0;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats .stat-value {
+             color: white;
+             font-weight: bold;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats .lives-display {
+             display: flex;
+             gap: 0.3rem;
+             justify-content: center;
+             margin-top: 0.5rem;
+         }
+         
+         .runner-game.fullscreen .fullscreen-stats .heart {
+             font-size: 1.2rem;
+             color: #ef4444;
+         }
+         
+         /* Favorite Organ Game Styles */
+         .organ-grid {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+             gap: 1.5rem;
+             margin: 2rem 0;
+         }
+         
+         .organ-option {
+             background: linear-gradient(135deg, #667eea, #764ba2);
+             color: white;
+             padding: 2rem;
+             border-radius: 1.5rem;
+             cursor: pointer;
+             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+             border: 3px solid rgba(255,255,255,0.2);
+             text-align: center;
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .organ-option::before {
+             content: '';
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+             transform: translateY(100%);
+             transition: transform 0.4s ease;
+         }
+         
+         .organ-option:hover {
+             transform: translateY(-8px) scale(1.03);
+             box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+         }
+         
+         .organ-option:hover::before {
+             transform: translateY(0);
+         }
+         
+         .organ-option .organ-icon {
+             font-size: 4rem;
+             margin-bottom: 1.5rem;
+             animation: pulse 2s infinite;
+             filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+         }
+         
+         .organ-option h3 {
+             font-size: 1.4rem;
+             margin-bottom: 1rem;
+             font-weight: 700;
+             text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+         }
+         
+         .organ-option p {
+             font-size: 1rem;
+             opacity: 0.9;
+             line-height: 1.5;
+         }
+         
+         .result-card {
+             background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+             backdrop-filter: blur(20px);
+             padding: 3rem;
+             border-radius: 2rem;
+             margin: 2rem 0;
+             box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+             border: 2px solid rgba(255,255,255,0.3);
+             text-align: center;
+         }
+         
+         .result-header {
+             margin-bottom: 2rem;
+         }
+         
+         .result-header h3 {
+             font-size: 2.5rem;
+             color: #2d3748;
+             margin-bottom: 1rem;
+             font-weight: 700;
+         }
+         
+         .organ-display {
+             font-size: 6rem;
+             margin: 1rem 0;
+             animation: bounce 2s infinite;
+         }
+         
+         @keyframes bounce {
+             0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+             40% { transform: translateY(-20px); }
+             60% { transform: translateY(-10px); }
+         }
+         
+         .personality-result, .compatibility-section, .fun-facts {
+             margin: 2rem 0;
+             padding: 2rem;
+             background: rgba(255,255,255,0.5);
+             border-radius: 1.5rem;
+             border: 2px solid rgba(102, 126, 234, 0.2);
+         }
+         
+         .personality-result h4, .compatibility-section h4, .fun-facts h4 {
+             font-size: 1.5rem;
+             color: #667eea;
+             margin-bottom: 1rem;
+             font-weight: 700;
+         }
+         
+         .personality-result p, .fun-facts p {
+             font-size: 1.1rem;
+             color: #4a5568;
+             line-height: 1.6;
+         }
+         
+         .compatibility-grid {
+             display: grid;
+             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+             gap: 1rem;
+             margin-top: 1rem;
+         }
+         
+         .compatibility-item {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+             color: white;
+             padding: 1rem;
+             border-radius: 1rem;
+             text-align: center;
+             box-shadow: 0 4px 15px rgba(72, 187, 120, 0.3);
+         }
+         
+         .compatibility-item.high {
+             background: linear-gradient(135deg, #48bb78, #38a169);
+         }
+         
+         .compatibility-item.medium {
+             background: linear-gradient(135deg, #ed8936, #dd6b20);
+         }
+         
+         .compatibility-item.low {
+             background: linear-gradient(135deg, #f56565, #e53e3e);
+         }
+         
+         .action-buttons {
+             display: flex;
+             gap: 1.5rem;
+             justify-content: center;
+             flex-wrap: wrap;
+             margin-top: 2rem;
+         }
+         
+         .share-button {
+             background: linear-gradient(135deg, #9f7aea, #805ad5);
+             color: white;
+             padding: 1.2rem 2.5rem;
+             border-radius: 1rem;
+             border: none;
+             cursor: pointer;
+             font-size: 1.2rem;
+             font-weight: 700;
+             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+             box-shadow: 0 8px 25px rgba(159, 122, 234, 0.4);
+         }
+         
+         .share-button:hover {
+             transform: translateY(-3px) scale(1.05);
+             box-shadow: 0 15px 35px rgba(159, 122, 234, 0.5);
+         }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="main-menu">
+            <h1>🎮 มินิเกมร่างกายมนุษย์</h1>
+            <p>เลือกเกมที่ต้องการเล่น</p>
+            
+            <div class="game-selector">
+                <div class="game-card" onclick="selectGame('quiz')">
+                    <div class="game-icon">🧠</div>
+                    <h3>เกมตอบปัญหา</h3>
+                    <p>ทดสอบความรู้ร่างกายมนุษย์</p>
+                </div>
+                
+                <div class="game-card" onclick="selectGame('matching')">
+                    <div class="game-icon">🔗</div>
+                    <h3>เกมจับคู่</h3>
+                    <p>จับคู่อวัยวะกับความหมายของมัน</p>
+                </div>
+                
+                <div class="game-card" onclick="selectGame('treasure')">
+                    <div class="game-icon">⛏️</div>
+                    <h3>เกมขุดหาสมบัติ</h3>
+                    <p>ขุดหาอวัยวะในดินตามเควส</p>
+                </div>
+                
+                <div class="game-card" onclick="selectGame('runner')">
+                    <div class="game-icon">🏃</div>
+                    <h3>เกมวิ่งหนีโรค</h3>
+                    <p>วิ่งหนีโรคและเก็บอวัยวะเพื่อสุขภาพ</p>
+                </div>
+                
+                <div class="game-card" onclick="selectGame('favorite')">
+                    <div class="game-icon">💖</div>
+                    <h3>เลือกอวัยวะที่ชอบ</h3>
+                    <p>เลือกอวัยวะที่คุณชอบที่สุด</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Game -->
+        <div id="quiz-game" class="hidden">
+            <button class="back-button" onclick="showQuizStart()">← กลับ</button>
+            
+            <div class="quiz-header">
+            <h2>🧠 เกมตอบปัญหา</h2>
+                <p>ทดสอบความรู้เกี่ยวกับระบบต่างๆ ของร่างกายมนุษย์</p>
+            </div>
+            
+            <div id="start-screen">
+                <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 2rem;">เลือกระบบของร่างกายที่ต้องการทดสอบ</h3>
+                <div class="system-selector">
+                    <div class="system-card" onclick="selectSystem('circulatory')">
+                        <div class="system-icon">❤️</div>
+                        <h3>ระบบไหลเวียนเลือด</h3>
+                        <p>หัวใจ เลือด และหลอดเลือด</p>
+                    </div>
+                    <div class="system-card" onclick="selectSystem('respiratory')">
+                        <div class="system-icon">🫁</div>
+                        <h3>ระบบหายใจ</h3>
+                        <p>ปอด และการแลกเปลี่ยนก๊าซ</p>
+                    </div>
+                    <div class="system-card" onclick="selectSystem('nervous')">
+                        <div class="system-icon">🧠</div>
+                        <h3>ระบบประสาท</h3>
+                        <p>สมอง และการควบคุมร่างกาย</p>
+                    </div>
+                    <div class="system-card" onclick="selectSystem('digestive')">
+                        <div class="system-icon">🫀</div>
+                        <h3>ระบบย่อยอาหาร</h3>
+                        <p>การย่อยและดูดซึมสารอาหาร</p>
+                    </div>
+                    <div class="system-card" onclick="selectSystem('skeletal')">
+                        <div class="system-icon">🦴</div>
+                        <h3>ระบบกระดูก</h3>
+                        <p>โครงสร้างและความแข็งแรง</p>
+                    </div>
+                    <div class="system-card" onclick="selectSystem('mixed')">
+                        <div class="system-icon">🎯</div>
+                        <h3>แบบผสม</h3>
+                        <p>ทุกระบบรวมกัน</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="difficulty-screen" class="hidden">
+                <h3 style="font-size: 1.8rem; color: #2d3748; margin-bottom: 2rem;">เลือกระดับความยาก</h3>
+                <div class="difficulty-selector">
+                    <div class="difficulty-card" onclick="selectDifficulty('easy')">
+                        <div class="difficulty-icon">🌱</div>
+                        <h3>ง่าย</h3>
+                        <p>5 คำถามพื้นฐาน<br>เวลา 15 วินาที<br>ชีวิต 3 ดวง</p>
+                    </div>
+                    <div class="difficulty-card" onclick="selectDifficulty('medium')">
+                        <div class="difficulty-icon">🔥</div>
+                        <h3>ปานกลาง</h3>
+                        <p>5 คำถามระดับกลาง<br>เวลา 10 วินาที<br>ชีวิต 2 ดวง</p>
+                    </div>
+                    <div class="difficulty-card" onclick="selectDifficulty('hard')">
+                        <div class="difficulty-icon">💎</div>
+                        <h3>ยาก</h3>
+                        <p>5 คำถามยาก<br>เวลา 8 วินาที<br>ชีวิต 1 ดวง</p>
+                    </div>
+                </div>
+                <button class="back-button" onclick="showQuizStart()" style="margin-top: 2rem;">← กลับ</button>
+            </div>
+
+            <div id="quiz-screen" class="hidden">
+                <div class="quiz-stats">
+                    <div class="quiz-stat">
+                        <div class="quiz-stat-label">ชีวิต</div>
+                        <div class="quiz-stat-value">
+                            <div id="lives-display"></div>
+                        </div>
+                    </div>
+                    <div class="quiz-stat">
+                        <div class="quiz-stat-label">เลเวล</div>
+                        <div class="quiz-stat-value" id="level-display">1</div>
+                    </div>
+                    <div class="quiz-stat">
+                        <div class="quiz-stat-label">เวลา</div>
+                        <div class="quiz-stat-value" id="timer-display">10</div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <div id="question-display" class="question-display"></div>
+                <div id="options-container" class="options-container"></div>
+                    <div id="feedback-message" class="feedback hidden"></div>
+                </div>
+            </div>
+
+            <div id="result-area" class="hidden">
+                <div class="result-container">
+                    <h2 id="final-score-title" class="result-title"></h2>
+                    <div id="final-score-text"></div>
+                    <div class="result-buttons">
+                <button class="start-button" onclick="startQuiz()">เล่นอีกครั้ง</button>
+                        <button class="back-button" onclick="showQuizStart()">เลือกระบบใหม่</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matching Game -->
+        <div id="matching-game" class="hidden">
+            <button class="back-button" onclick="showMainMenu()">← กลับ</button>
+            <h2>🔗 เกมจับคู่</h2>
+            
+            <div id="matching-start">
+                <p>จับคู่อวัยวะกับความหมายที่ถูกต้อง</p>
+                <div style="margin: 1rem 0;">
+                    <button class="start-button" onclick="startMatching('easy')" style="margin: 0.5rem;">ง่าย</button>
+                    <button class="start-button" onclick="startMatching('medium')" style="margin: 0.5rem;">ปานกลาง</button>
+                    <button class="start-button" onclick="startMatching('hard')" style="margin: 0.5rem;">ยาก</button>
+                </div>
+            </div>
+
+            <div id="matching-play" class="hidden">
+                                 <div class="stats-container">
+                     <div class="stat-box score">
+                         <div class="stat-label">คะแนน</div>
+                         <div class="stat-value"><span id="matching-score">0</span></div>
+                     </div>
+                     <div class="stat-box quest">
+                         <div class="stat-label">เวลา</div>
+                         <div class="stat-value"><span id="matching-timer">60</span></div>
+                     </div>
+                </div>
+                <div id="matching-grid" class="matching-grid"></div>
+                <button class="back-button" onclick="showMatchingStart()">เริ่มใหม่</button>
+            </div>
+        </div>
+
+
+
+        <!-- Treasure Hunt Game -->
+        <div id="treasure-hunt-container" class="hidden">
+            <button class="back-button" onclick="showMainMenu()">← กลับ</button>
+            <h2>⛏️ เกมขุดหาสมบัติ</h2>
+            
+                         <div id="treasure-start">
+                 <p>ขุดหาสมบัติในดิน - อวัยวะตามเควสที่ได้รับ</p>
+                 <div style="margin: 1rem 0;">
+                     <button class="start-button" onclick="startTreasureHunt('easy')" style="margin: 0.5rem;">ง่าย</button>
+                     <button class="start-button" onclick="startTreasureHunt('medium')" style="margin: 0.5rem;">ปานกลาง</button>
+                     <button class="start-button" onclick="startTreasureHunt('hard')" style="margin: 0.5rem;">ยาก</button>
+                 </div>
+             </div>
+
+            <div id="treasure-play" class="hidden">
+                                 <div class="stats-container">
+                     <div class="stat-box score">
+                         <div class="stat-label">คะแนน</div>
+                         <div class="stat-value"><span id="treasure-score">0</span></div>
+                    </div>
+                     <div class="stat-box lives">
+                         <div class="stat-label">ชีวิต</div>
+                         <div class="stat-value"><span id="treasure-lives">3</span></div>
+                         <div id="treasure-hearts" class="lives"></div>
+                    </div>
+                     <div class="stat-box quest">
+                         <div class="stat-label">เควส</div>
+                         <div class="stat-value"><span id="treasure-quest">-</span></div>
+                    </div>
+                </div>
+                <div id="treasure-game" class="treasure-game"></div>
+                <div id="treasure-info" class="treasure-info hidden">
+                    <h3 id="organ-name"></h3>
+                    <p id="organ-description"></p>
+                    <button class="start-button" onclick="closeTreasureInfo()">ปิด</button>
+                </div>
+                <button class="back-button" onclick="showTreasureStart()">เริ่มใหม่</button>
+            </div>
+        </div>
+
+        <!-- Runner Game -->
+        <div id="runner-game-container" class="hidden">
+            <button class="back-button" onclick="showMainMenu()">← กลับ</button>
+            <h2>🏃 เกมวิ่งหนีโรค</h2>
+            
+            <div id="runner-start">
+                <p>วิ่งหนีโรคและเก็บอวัยวะเพื่อสุขภาพ</p>
+                <div style="margin: 1rem 0;">
+                    <button class="start-button" onclick="startRunnerGame('easy')" style="margin: 0.5rem;">ง่าย</button>
+                    <button class="start-button" onclick="startRunnerGame('medium')" style="margin: 0.5rem;">ปานกลาง</button>
+                    <button class="start-button" onclick="startRunnerGame('hard')" style="margin: 0.5rem;">ยาก</button>
+                </div>
+            </div>
+
+            <div id="runner-play" class="hidden">
+                <div class="stats-container">
+                    <div class="stat-box score">
+                        <div class="stat-label">คะแนน</div>
+                        <div class="stat-value"><span id="runner-score">0</span></div>
+                    </div>
+                    <div class="stat-box lives">
+                        <div class="stat-label">ชีวิต</div>
+                        <div class="stat-value"><span id="runner-lives">3</span></div>
+                        <div id="runner-hearts" class="lives"></div>
+                    </div>
+                    <div class="stat-box quest">
+                        <div class="stat-label">ระยะทาง</div>
+                        <div class="stat-value"><span id="runner-distance">0</span>m</div>
+                    </div>
+                    <div class="stat-box fullscreen">
+                        <div class="stat-label">โหมด</div>
+                        <div class="stat-value">
+                            <button id="fullscreen-btn" class="fullscreen-button" onclick="toggleFullscreen()">⛶</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="runner-game" class="runner-game">
+                    <div id="runner-player" class="runner-player">🏃</div>
+                    <div id="runner-ground" class="runner-ground"></div>
+                    <div id="fullscreen-stats" class="fullscreen-stats hidden">
+                        <h3>📊 สถิติเกม</h3>
+                        <div class="stat-item">
+                            <span class="stat-label">คะแนน:</span>
+                            <span class="stat-value" id="fs-score">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ระยะทาง:</span>
+                            <span class="stat-value" id="fs-distance">0m</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ชีวิต:</span>
+                            <span class="stat-value" id="fs-lives">3</span>
+                        </div>
+                        <div class="lives-display" id="fs-hearts"></div>
+                    </div>
+                </div>
+                <div class="runner-instructions">
+                    <p>กด SPACE หรือ คลิกเพื่อกระโดด</p>
+                    <p>หลีกเลี่ยงโรค เก็บอวัยวะเพื่อสุขภาพ</p>
+                    <p>กด F11 หรือคลิกปุ่ม ⛶ เพื่อโหมดเต็มหน้าจอ</p>
+                </div>
+                <button class="back-button" onclick="showRunnerStart()">เริ่มใหม่</button>
+            </div>
+        </div>
+
+        <!-- Favorite Organ Game -->
+        <div id="favorite-organ-container" class="hidden">
+            <button class="back-button" onclick="showMainMenu()">← กลับ</button>
+            <h2>💖 เลือกอวัยวะที่ชอบที่สุด</h2>
+            
+            <div id="favorite-start">
+                <p>เลือกอวัยวะที่คุณชอบที่สุดและดูผลลัพธ์ที่น่าสนใจ</p>
+                <div class="organ-grid">
+                    <div class="organ-option" onclick="selectOrgan('heart')">
+                        <div class="organ-icon">❤️</div>
+                        <h3>หัวใจ</h3>
+                        <p>อวัยวะที่สูบฉีดเลือด</p>
+                    </div>
+                    <div class="organ-option" onclick="selectOrgan('brain')">
+                        <div class="organ-icon">🧠</div>
+                        <h3>สมอง</h3>
+                        <p>ศูนย์กลางควบคุมร่างกาย</p>
+                    </div>
+                    <div class="organ-option" onclick="selectOrgan('lungs')">
+                        <div class="organ-icon">🫁</div>
+                        <h3>ปอด</h3>
+                        <p>อวัยวะแลกเปลี่ยนก๊าซ</p>
+                    </div>
+                    <div class="organ-option" onclick="selectOrgan('liver')">
+                        <div class="organ-icon">ตับ</div>
+                        <h3>ตับ</h3>
+                        <p>อวัยวะกรองสารพิษ</p>
+                    </div>
+                    <div class="organ-option" onclick="selectOrgan('kidney')">
+                        <div class="organ-icon">ไต</div>
+                        <h3>ไต</h3>
+                        <p>อวัยวะกรองเลือด</p>
+                    </div>
+                    <div class="organ-option" onclick="selectOrgan('stomach')">
+                        <div class="organ-icon">🫀</div>
+                        <h3>กระเพาะอาหาร</h3>
+                        <p>อวัยวะย่อยอาหาร</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="favorite-result" class="hidden">
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3 id="selected-organ-name">อวัยวะที่เลือก</h3>
+                        <div class="organ-display" id="organ-display"></div>
+                    </div>
+                    <div class="personality-result">
+                        <h4>🎭 บุคลิกภาพของคุณ</h4>
+                        <p id="personality-text">คำอธิบายบุคลิกภาพ...</p>
+                    </div>
+                    <div class="compatibility-section">
+                        <h4>💕 ความเข้ากันได้กับอวัยวะอื่น</h4>
+                        <div class="compatibility-grid" id="compatibility-grid"></div>
+                    </div>
+                    <div class="fun-facts">
+                        <h4>🤓 ข้อเท็จจริงที่น่าสนใจ</h4>
+                        <p id="fun-facts-text">ข้อเท็จจริงเกี่ยวกับอวัยวะ...</p>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="start-button" onclick="showFavoriteStart()">เลือกใหม่</button>
+                        <button class="share-button" onclick="shareResult()">แชร์ผลลัพธ์</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game selection
+        function selectGame(gameType) {
+            document.getElementById('main-menu').classList.add('hidden');
+            
+            if (gameType === 'quiz') {
+                document.getElementById('quiz-game').classList.remove('hidden');
+            } else if (gameType === 'matching') {
+                document.getElementById('matching-game').classList.remove('hidden');
+            } else if (gameType === 'treasure') {
+                document.getElementById('treasure-hunt-container').classList.remove('hidden');
+            } else if (gameType === 'runner') {
+                document.getElementById('runner-game-container').classList.remove('hidden');
+            } else if (gameType === 'favorite') {
+                document.getElementById('favorite-organ-container').classList.remove('hidden');
+            }
+        }
+
+        function showMainMenu() {
+            document.getElementById('main-menu').classList.remove('hidden');
+            document.getElementById('quiz-game').classList.add('hidden');
+            document.getElementById('matching-game').classList.add('hidden');
+            document.getElementById('treasure-hunt-container').classList.add('hidden');
+            document.getElementById('runner-game-container').classList.add('hidden');
+            document.getElementById('favorite-organ-container').classList.add('hidden');
+        }
+         
+         function showQuizStart() {
+             document.getElementById('quiz-screen').classList.add('hidden');
+             document.getElementById('result-area').classList.add('hidden');
+             document.getElementById('difficulty-screen').classList.add('hidden');
+             document.getElementById('start-screen').classList.remove('hidden');
+             selectedSystem = null;
+             currentQuestions = [];
+             selectedDifficulty = 'easy';
+             
+             // รีเซ็ต quiz-header กลับไปเป็นค่าเริ่มต้น
+             const quizHeader = document.querySelector('.quiz-header');
+             quizHeader.innerHTML = `
+                 <h2>🧠 เกมตอบปัญหา</h2>
+                 <p>ทดสอบความรู้เกี่ยวกับระบบต่างๆ ของร่างกายมนุษย์</p>
+             `;
+         }
+
+        // Quiz Game
+         const questions = {
+             circulatory: [
+                 {
+                     question: "หัวใจของมนุษย์มีกี่ห้อง?",
+                     options: ["สอง", "สาม", "สี่", "ห้า"],
+                     answer: "สี่"
+                 },
+                 {
+                     question: "เลือดทำหน้าที่อะไร?",
+                     options: ["ขนส่งออกซิเจนและสารอาหาร", "ย่อยอาหาร", "กรองของเสีย", "ผลิตฮอร์โมน"],
+                     answer: "ขนส่งออกซิเจนและสารอาหาร"
+                 },
+                 {
+                     question: "หลอดเลือดแดงทำหน้าที่อะไร?",
+                     options: ["นำเลือดไปเลี้ยงร่างกาย", "นำเลือดกลับสู่หัวใจ", "กรองเลือด", "ผลิตเลือด"],
+                     answer: "นำเลือดไปเลี้ยงร่างกาย"
+                 },
+                 {
+                     question: "อวัยวะใดที่ทำหน้าที่สูบฉีดเลือด?",
+                     options: ["ปอด", "หัวใจ", "ตับ", "ไต"],
+                     answer: "หัวใจ"
+                 },
+                 {
+                     question: "เลือดมีสีแดงเพราะมีสารอะไร?",
+                     options: ["ฮีโมโกลบิน", "น้ำเหลือง", "เกล็ดเลือด", "เม็ดเลือดขาว"],
+                     answer: "ฮีโมโกลบิน"
+                 }
+             ],
+             respiratory: [
+                 {
+                     question: "อวัยวะใดทำหน้าที่แลกเปลี่ยนก๊าซ?",
+                     options: ["หัวใจ", "ปอด", "ตับ", "ไต"],
+                     answer: "ปอด"
+                 },
+                 {
+                     question: "ก๊าซที่ร่างกายต้องการมากที่สุดคืออะไร?",
+                     options: ["คาร์บอนไดออกไซด์", "ออกซิเจน", "ไนโตรเจน", "ไฮโดรเจน"],
+                     answer: "ออกซิเจน"
+                 },
+                 {
+                     question: "การหายใจเข้าเป็นการนำอะไรเข้าสู่ร่างกาย?",
+                     options: ["ออกซิเจน", "คาร์บอนไดออกไซด์", "ไนโตรเจน", "ไอน้ำ"],
+                     answer: "ออกซิเจน"
+                 },
+                 {
+                     question: "อวัยวะใดเป็นทางผ่านของอากาศในการหายใจ?",
+                     options: ["จมูก", "หู", "ตา", "ปาก"],
+                     answer: "จมูก"
+                 },
+                 {
+                     question: "การหายใจออกเป็นการขับอะไรออกจากร่างกาย?",
+                     options: ["ออกซิเจน", "คาร์บอนไดออกไซด์", "ไนโตรเจน", "ไอน้ำ"],
+                     answer: "คาร์บอนไดออกไซด์"
+                 }
+             ],
+             nervous: [
+                 {
+                     question: "อวัยวะใดเป็นศูนย์กลางควบคุมระบบประสาท?",
+                     options: ["หัวใจ", "ปอด", "สมอง", "ตับ"],
+                     answer: "สมอง"
+                 },
+                 {
+                     question: "เซลล์ประสาททำหน้าที่อะไร?",
+                     options: ["ส่งสัญญาณประสาท", "ผลิตเลือด", "ย่อยอาหาร", "กรองของเสีย"],
+                     answer: "ส่งสัญญาณประสาท"
+                 },
+                 {
+                     question: "การตอบสนองต่อสิ่งเร้าเป็นหน้าที่ของระบบใด?",
+                     options: ["ระบบหายใจ", "ระบบประสาท", "ระบบย่อยอาหาร", "ระบบไหลเวียนเลือด"],
+                     answer: "ระบบประสาท"
+                 },
+                 {
+                     question: "อวัยวะใดทำหน้าที่รับความรู้สึก?",
+                     options: ["ตา หู จมูก", "หัวใจ ปอด ตับ", "ไต ม้าม ตับอ่อน", "กระเพาะ ลำไส้"],
+                     answer: "ตา หู จมูก"
+                 },
+                 {
+                     question: "การเคลื่อนไหวของร่างกายควบคุมโดยระบบใด?",
+                     options: ["ระบบกระดูก", "ระบบประสาท", "ระบบหายใจ", "ระบบย่อยอาหาร"],
+                     answer: "ระบบประสาท"
+                 }
+             ],
+             digestive: [
+                 {
+                     question: "อวัยวะใดทำหน้าที่ย่อยอาหาร?",
+                     options: ["หัวใจ", "ปอด", "กระเพาะอาหาร", "สมอง"],
+                     answer: "กระเพาะอาหาร"
+                 },
+                 {
+                     question: "น้ำย่อยในกระเพาะอาหารมีฤทธิ์เป็นอย่างไร?",
+                     options: ["เป็นกรด", "เป็นด่าง", "เป็นกลาง", "ไม่มีฤทธิ์"],
+                     answer: "เป็นกรด"
+                 },
+                 {
+                     question: "การดูดซึมสารอาหารเกิดขึ้นที่อวัยวะใด?",
+                     options: ["กระเพาะอาหาร", "ลำไส้เล็ก", "ลำไส้ใหญ่", "ตับ"],
+                     answer: "ลำไส้เล็ก"
+                 },
+                 {
+                     question: "ตับทำหน้าที่อะไร?",
+                     options: ["กรองสารพิษ", "สูบฉีดเลือด", "แลกเปลี่ยนก๊าซ", "ควบคุมการเคลื่อนไหว"],
+                     answer: "กรองสารพิษ"
+                 },
+                 {
+                     question: "อวัยวะใดผลิตน้ำดี?",
+                     options: ["ตับ", "ไต", "ปอด", "หัวใจ"],
+                     answer: "ตับ"
+                 }
+             ],
+             skeletal: [
+            {
+                question: "กระดูกส่วนใดที่ใหญ่ที่สุดในร่างกายมนุษย์?",
+                options: ["กระดูกแขน", "กระดูกต้นขา", "กระดูกหน้าอก", "กระดูกสันหลัง"],
+                answer: "กระดูกต้นขา"
+            },
+            {
+                     question: "กระดูกทำหน้าที่อะไร?",
+                     options: ["ปกป้องอวัยวะภายใน", "ผลิตเลือด", "ย่อยอาหาร", "กรองของเสีย"],
+                     answer: "ปกป้องอวัยวะภายใน"
+                 },
+                 {
+                     question: "กระดูกสันหลังมีกี่ข้อ?",
+                     options: ["20 ข้อ", "24 ข้อ", "33 ข้อ", "40 ข้อ"],
+                     answer: "33 ข้อ"
+                 },
+                 {
+                     question: "กระดูกที่เชื่อมต่อกันเรียกว่าอะไร?",
+                     options: ["ข้อต่อ", "เอ็น", "กล้ามเนื้อ", "เส้นประสาท"],
+                     answer: "ข้อต่อ"
+                 },
+                 {
+                     question: "กระดูกที่แข็งแรงที่สุดในร่างกายคือกระดูกอะไร?",
+                     options: ["กระดูกแขน", "กระดูกต้นขา", "กระดูกหน้าอก", "กระดูกกะโหลก"],
+                     answer: "กระดูกกะโหลก"
+                 }
+             ],
+             mixed: [
+                 {
+                     question: "อวัยวะใดที่สำคัญที่สุดในร่างกาย?",
+                     options: ["หัวใจ", "สมอง", "ปอด", "ตับ"],
+                     answer: "สมอง"
+                 },
+                 {
+                     question: "ระบบใดที่ทำงานตลอดเวลาแม้ในขณะนอนหลับ?",
+                     options: ["ระบบหายใจ", "ระบบย่อยอาหาร", "ระบบไหลเวียนเลือด", "ทุกระบบ"],
+                     answer: "ทุกระบบ"
+                 },
+                 {
+                     question: "การทำงานของร่างกายต้องอาศัยระบบใดมากที่สุด?",
+                     options: ["ระบบประสาท", "ระบบไหลเวียนเลือด", "ระบบหายใจ", "ทุกระบบร่วมกัน"],
+                     answer: "ทุกระบบร่วมกัน"
+                 },
+                 {
+                     question: "อวัยวะใดที่สามารถซ่อมแซมตัวเองได้?",
+                     options: ["ตับ", "หัวใจ", "สมอง", "ทุกอวัยวะ"],
+                     answer: "ตับ"
+                 },
+                 {
+                     question: "ระบบใดที่ทำงานร่วมกับระบบอื่นมากที่สุด?",
+                     options: ["ระบบไหลเวียนเลือด", "ระบบประสาท", "ระบบหายใจ", "ระบบย่อยอาหาร"],
+                     answer: "ระบบไหลเวียนเลือด"
+                 }
+             ]
+         };
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 3;
+        let currentLevel = 1;
+        let timerInterval;
+        let timeLeft = 10;
+        let selectedSystem = null;
+        let currentQuestions = [];
+        let isAnswering = false; // ป้องกันการตอบซ้ำ
+        let selectedDifficulty = 'easy'; // ระดับความยาก
+
+                                   function selectSystem(system) {
+              selectedSystem = system;
+              currentQuestions = questions[system];
+              
+              // แสดงชื่อระบบที่เลือก
+              const systemNames = {
+                  circulatory: 'ระบบไหลเวียนเลือด',
+                  respiratory: 'ระบบหายใจ',
+                  nervous: 'ระบบประสาท',
+                  digestive: 'ระบบย่อยอาหาร',
+                  skeletal: 'ระบบกระดูก',
+                  mixed: 'แบบผสม'
+              };
+              
+              document.getElementById('start-screen').classList.add('hidden');
+              document.getElementById('difficulty-screen').classList.remove('hidden');
+              
+              // แสดงชื่อระบบที่เลือกใน quiz-header
+              const quizHeader = document.querySelector('.quiz-header');
+              quizHeader.innerHTML = `
+                  <h2>🧠 ${systemNames[system]}</h2>
+                  <p>ทดสอบความรู้เกี่ยวกับ${systemNames[system]}</p>
+              `;
+          }
+
+        function selectDifficulty(difficulty) {
+            selectedDifficulty = difficulty;
+            
+            // ตั้งค่าตามระดับความยาก
+            const difficultySettings = {
+                easy: { lives: 3, time: 15 },
+                medium: { lives: 2, time: 10 },
+                hard: { lives: 1, time: 8 }
+            };
+            
+            const settings = difficultySettings[difficulty];
+            lives = settings.lives;
+            timeLeft = settings.time;
+            
+            document.getElementById('difficulty-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            startQuiz();
+        }
+
+        function getDifficultyName(difficulty) {
+            const difficultyNames = {
+                easy: 'ง่าย',
+                medium: 'ปานกลาง',
+                hard: 'ยาก'
+            };
+            return difficultyNames[difficulty] || 'ไม่ระบุ';
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0; // เริ่มต้นที่คำถามที่ 1
+            score = 0;
+            // ตั้งค่าชีวิตตามระดับความยาก
+            const difficultySettings = {
+                easy: 3,
+                medium: 2,
+                hard: 1
+            };
+            lives = difficultySettings[selectedDifficulty];
+            currentLevel = 1;
+            isAnswering = false; // รีเซ็ตสถานะการตอบคำถาม
+            
+            clearInterval(timerInterval);
+            
+            document.getElementById('result-area').classList.add('hidden');
+            document.getElementById('feedback-message').textContent = '';
+
+            updateLivesDisplay();
+            updateLevelDisplay();
+            loadQuestion();
+        }
+
+        function updateLivesDisplay() {
+            const livesDisplay = document.getElementById('lives-display');
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < lives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                livesDisplay.appendChild(heart);
+            }
+        }
+
+        function updateLevelDisplay() {
+            document.getElementById('level-display').textContent = currentLevel;
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            // ใช้เวลาตามระดับความยากที่เลือก
+            const difficultySettings = {
+                easy: 15,
+                medium: 10,
+                hard: 8
+            };
+            timeLeft = difficultySettings[selectedDifficulty];
+            document.getElementById('timer-display').textContent = timeLeft;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    checkAnswer(null, currentQuestions[currentQuestionIndex].answer);
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+             // ตรวจสอบว่าเกิน 5 ข้อหรือยัง
+             if (currentQuestionIndex >= 5) {
+                gameOver();
+                return;
+            }
+
+             const q = currentQuestions[currentQuestionIndex];
+            document.getElementById('question-display').textContent = q.question;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            document.getElementById('feedback-message').textContent = '';
+
+            q.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-button';
+                button.disabled = false; // รีเซ็ตสถานะปุ่ม
+                button.style.opacity = '1';
+                button.style.cursor = 'pointer';
+                button.addEventListener('click', () => checkAnswer(option, q.answer));
+                optionsContainer.appendChild(button);
+            });
+
+            isAnswering = false; // รีเซ็ตสถานะการตอบคำถาม
+            startTimer();
+        }
+
+        function checkAnswer(selectedOption, correctAnswer) {
+            // ป้องกันการตอบซ้ำ
+            if (isAnswering) {
+                return;
+            }
+            
+            isAnswering = true;
+            clearInterval(timerInterval);
+
+            // ป้องกันการคลิกซ้ำโดยปิดการใช้งานปุ่มทั้งหมด
+            const optionButtons = document.querySelectorAll('.option-button');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                button.style.opacity = '0.6';
+                button.style.cursor = 'not-allowed';
+            });
+
+            if (selectedOption === correctAnswer) {
+                score++;
+                document.getElementById('feedback-message').textContent = '✅ ถูกต้อง!';
+                document.getElementById('feedback-message').className = 'feedback correct';
+                document.getElementById('feedback-message').classList.remove('hidden');
+                currentLevel++;
+                updateLevelDisplay();
+            } else {
+                lives--;
+                updateLivesDisplay();
+                document.getElementById('feedback-message').textContent = `❌ ผิด! คำตอบที่ถูกต้องคือ: ${correctAnswer}`;
+                document.getElementById('feedback-message').className = 'feedback incorrect';
+                document.getElementById('feedback-message').classList.remove('hidden');
+
+                if (lives <= 0) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // ตรวจสอบว่าตอบครบ 5 ข้อหรือยัง
+            if (currentQuestionIndex >= 4) { // ครบ 5 ข้อ (index 0-4)
+                // เกมจบ - แสดงผลลัพธ์
+                setTimeout(() => {
+                    gameOver();
+                }, 100);
+            } else {
+                // ไปคำถามถัดไปทันทีโดยไม่มีดีเลย์
+                setTimeout(() => {
+                    if (lives > 0) {
+                        loadNextQuestion();
+                    }
+                }, 100);
+            }
+        }
+
+        function loadNextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function gameOver() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-area').classList.remove('hidden');
+              
+            const systemNames = {
+                circulatory: 'ระบบไหลเวียนเลือด',
+                respiratory: 'ระบบหายใจ',
+                nervous: 'ระบบประสาท',
+                digestive: 'ระบบย่อยอาหาร',
+                skeletal: 'ระบบกระดูก',
+                mixed: 'แบบผสม'
+            };
+            
+            // ตรวจสอบว่าเกมจบเพราะตอบครบ 5 ข้อหรือชีวิตหมด
+            let gameEndReason = '';
+            let titleText = '';
+            
+            if (lives <= 0) {
+                gameEndReason = 'ชีวิตหมด';
+                titleText = '🎮 Game Over! 🎮';
+            } else if (currentQuestionIndex >= 4) {
+                gameEndReason = 'ตอบครบ 5 ข้อ';
+                titleText = '🎉 เกมจบ! 🎉';
+            } else {
+                gameEndReason = 'เกมจบ';
+                titleText = '🎮 Game Over! 🎮';
+            }
+              
+            document.getElementById('final-score-title').textContent = titleText;
+            document.getElementById('final-score-text').innerHTML = `
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <div class="result-stat-label">ระบบ</div>
+                        <div class="result-stat-value">${systemNames[selectedSystem]}</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">คะแนน</div>
+                        <div class="result-stat-value">${score} / 5</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">เลเวล</div>
+                        <div class="result-stat-value">${currentLevel}</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">ระดับความยาก</div>
+                        <div class="result-stat-value">${getDifficultyName(selectedDifficulty)}</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">สาเหตุ</div>
+                        <div class="result-stat-value">${gameEndReason}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+
+        // Matching Game
+        let matchingCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let matchingScore = 0;
+        let matchingTimer = 60;
+        let matchingTimerInterval;
+
+        const matchingData = {
+            easy: [
+                { image: '❤️', text: 'หัวใจ', matched: false },
+                { text: 'สูบฉีดเลือดไปเลี้ยงร่างกาย', matched: false },
+                { image: '🫁', text: 'ปอด', matched: false },
+                { text: 'แลกเปลี่ยนก๊าซออกซิเจน', matched: false },
+                { image: '🧠', text: 'สมอง', matched: false },
+                { text: 'ควบคุมการทำงานของร่างกาย', matched: false }
+            ],
+            medium: [
+                { image: '❤️', text: 'หัวใจ', matched: false },
+                { text: 'สูบฉีดเลือดไปเลี้ยงร่างกาย', matched: false },
+                { image: '🫁', text: 'ปอด', matched: false },
+                { text: 'แลกเปลี่ยนก๊าซออกซิเจน', matched: false },
+                { image: '🧠', text: 'สมอง', matched: false },
+                { text: 'ควบคุมการทำงานของร่างกาย', matched: false },
+                { image: 'ตับ', text: 'ตับ', matched: false },
+                { text: 'กรองสารพิษและผลิตน้ำดี', matched: false }
+            ],
+            hard: [
+                { image: '❤️', text: 'หัวใจ', matched: false },
+                { text: 'สูบฉีดเลือดไปเลี้ยงร่างกาย', matched: false },
+                { image: '🫁', text: 'ปอด', matched: false },
+                { text: 'แลกเปลี่ยนก๊าซออกซิเจน', matched: false },
+                { image: '🧠', text: 'สมอง', matched: false },
+                { text: 'ควบคุมการทำงานของร่างกาย', matched: false },
+                { image: 'ตับ', text: 'ตับ', matched: false },
+                { text: 'กรองสารพิษและผลิตน้ำดี', matched: false },
+                { image: 'ตับอ่อน', text: 'ตับอ่อน', matched: false },
+                { text: 'ผลิตอินซูลินควบคุมน้ำตาล', matched: false }
+            ]
+        };
+
+        function startMatching(difficulty) {
+            document.getElementById('matching-start').classList.add('hidden');
+            document.getElementById('matching-play').classList.remove('hidden');
+            
+            matchingCards = shuffleArray([...matchingData[difficulty]]);
+            flippedCards = [];
+            matchedPairs = 0;
+            matchingScore = 0;
+            matchingTimer = 60;
+            
+            updateMatchingDisplay();
+            startMatchingTimer();
+            createMatchingGrid();
+        }
+
+        function showMatchingStart() {
+            document.getElementById('matching-play').classList.add('hidden');
+            document.getElementById('matching-start').classList.remove('hidden');
+            clearInterval(matchingTimerInterval);
+        }
+
+        function startMatchingTimer() {
+            matchingTimerInterval = setInterval(() => {
+                matchingTimer--;
+                document.getElementById('matching-timer').textContent = matchingTimer;
+                
+                if (matchingTimer <= 0) {
+                    clearInterval(matchingTimerInterval);
+                    alert('หมดเวลา! คะแนน: ' + matchingScore);
+                    showMatchingStart();
+                }
+            }, 1000);
+        }
+
+        function createMatchingGrid() {
+            const grid = document.getElementById('matching-grid');
+            grid.innerHTML = '';
+            
+            matchingCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.index = index;
+                cardElement.textContent = '?';
+                cardElement.addEventListener('click', () => flipCard(index));
+                grid.appendChild(cardElement);
+            });
+        }
+
+        function flipCard(index) {
+            const card = matchingCards[index];
+            const cardElement = document.querySelector(`[data-index="${index}"]`);
+            
+            if (card.matched || flippedCards.length >= 2 || flippedCards.includes(index)) {
+                return;
+            }
+            
+            // เพิ่มเอฟเฟกต์เสียงและอนิเมชั่น
+            cardElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                cardElement.style.transform = 'scale(1)';
+            }, 150);
+            
+            // แสดงเนื้อหาตามประเภทของการ์ด
+            if (card.image) {
+                // การ์ดอวัยวะ - แสดงไอคอน
+                cardElement.textContent = card.image;
+            } else {
+                // การ์ดความหมาย - แสดงข้อความ
+                cardElement.textContent = card.text;
+            }
+            
+            // เพิ่มอนิเมชั่นพลิกการ์ด
+            cardElement.classList.add('flipped');
+            flippedCards.push(index);
+            
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [index1, index2] = flippedCards;
+            const card1 = matchingCards[index1];
+            const card2 = matchingCards[index2];
+            
+            // ตรวจสอบการจับคู่ระหว่างอวัยวะกับความหมาย
+            let isMatch = false;
+            let organCard, meaningCard;
+            
+            // หาว่าการ์ดไหนเป็นอวัยวะ (มี image) และการ์ดไหนเป็นความหมาย (ไม่มี image)
+            if (card1.image && !card2.image) {
+                organCard = card1;
+                meaningCard = card2;
+                isMatch = checkOrganMeaningMatch(organCard.text, meaningCard.text);
+            } else if (card2.image && !card1.image) {
+                organCard = card2;
+                meaningCard = card1;
+                isMatch = checkOrganMeaningMatch(organCard.text, meaningCard.text);
+            }
+            
+            if (isMatch) {
+                card1.matched = true;
+                card2.matched = true;
+                matchedPairs++;
+                matchingScore += 10;
+                
+                // เพิ่มอนิเมชั่นการจับคู่สำเร็จ
+                const card1Element = document.querySelector(`[data-index="${index1}"]`);
+                const card2Element = document.querySelector(`[data-index="${index2}"]`);
+                
+                card1Element.classList.add('matched');
+                card2Element.classList.add('matched');
+                
+                // เพิ่มเอฟเฟกต์แสงและเสียง
+                card1Element.style.animationDelay = '0s';
+                card2Element.style.animationDelay = '0.1s';
+                
+                if (matchedPairs === matchingCards.length / 2) {
+                    setTimeout(() => {
+                    clearInterval(matchingTimerInterval);
+                    alert('ยินดีด้วย! คะแนน: ' + matchingScore);
+                    showMatchingStart();
+                    }, 1000);
+                }
+            } else {
+                // เพิ่มอนิเมชั่นการจับคู่ผิด
+                setTimeout(() => {
+                    const card1Element = document.querySelector(`[data-index="${index1}"]`);
+                    const card2Element = document.querySelector(`[data-index="${index2}"]`);
+                    
+                    // เพิ่มเอฟเฟกต์สั่น
+                    card1Element.style.animation = 'shake 0.5s ease';
+                    card2Element.style.animation = 'shake 0.5s ease';
+                    
+                    setTimeout(() => {
+                        card1Element.textContent = '?';
+                        card2Element.textContent = '?';
+                        card1Element.classList.remove('flipped');
+                        card2Element.classList.remove('flipped');
+                        card1Element.style.animation = '';
+                        card2Element.style.animation = '';
+                    }, 500);
+                }, 500);
+            }
+            
+            flippedCards = [];
+            updateMatchingDisplay();
+        }
+        
+        // ฟังก์ชันตรวจสอบการจับคู่ระหว่างอวัยวะกับความหมาย
+        function checkOrganMeaningMatch(organ, meaning) {
+            const organMeanings = {
+                'หัวใจ': 'สูบฉีดเลือดไปเลี้ยงร่างกาย',
+                'ปอด': 'แลกเปลี่ยนก๊าซออกซิเจน',
+                'สมอง': 'ควบคุมการทำงานของร่างกาย',
+                'ตับ': 'กรองสารพิษและผลิตน้ำดี',
+                'ตับอ่อน': 'ผลิตอินซูลินควบคุมน้ำตาล'
+            };
+            
+            return organMeanings[organ] === meaning;
+        }
+
+        function updateMatchingDisplay() {
+            document.getElementById('matching-score').textContent = matchingScore;
+            document.getElementById('matching-timer').textContent = matchingTimer;
+        }
+
+        // Treasure Hunt Game
+        let treasureScore = 0;
+        let treasureLives = 3;
+        let treasureGameActive = false;
+        let treasureGrid = [];
+        let currentQuest = null;
+        let quests = [];
+        let dugCells = 0;
+        let totalCells = 64; // 8x8 grid
+
+        // ข้อมูลเควสและอวัยวะ
+        const organQuests = {
+            easy: [
+                {
+                    quest: "ขุดหาอวัยวะที่สูบฉีดเลือดไปเลี้ยงร่างกาย",
+                    organ: "❤️",
+                    name: "หัวใจ",
+                    description: "หัวใจเป็นอวัยวะที่สำคัญที่สุดในระบบไหลเวียนเลือด ทำหน้าที่สูบฉีดเลือดไปเลี้ยงอวัยวะต่างๆ ทั่วร่างกาย"
+                },
+                {
+                    quest: "ขุดหาอวัยวะที่แลกเปลี่ยนก๊าซออกซิเจน",
+                    organ: "🫁",
+                    name: "ปอด",
+                    description: "ปอดเป็นอวัยวะสำคัญในระบบหายใจ ทำหน้าที่แลกเปลี่ยนก๊าซออกซิเจนและคาร์บอนไดออกไซด์"
+                }
+            ],
+            medium: [
+                {
+                    quest: "ขุดหาอวัยวะที่ควบคุมการทำงานของร่างกาย",
+                    organ: "🧠",
+                    name: "สมอง",
+                    description: "สมองเป็นศูนย์กลางควบคุมระบบประสาท ทำหน้าที่ควบคุมการทำงานของอวัยวะต่างๆ และความคิด"
+                },
+                {
+                    quest: "ขุดหาอวัยวะที่กรองสารพิษและผลิตน้ำดี",
+                    organ: "🫀",
+                    name: "ตับ",
+                    description: "ตับเป็นอวัยวะที่ใหญ่ที่สุดในร่างกาย ทำหน้าที่กรองสารพิษ ผลิตน้ำดี และเก็บสะสมสารอาหาร"
+                }
+            ],
+            hard: [
+                {
+                    quest: "ขุดหาอวัยวะที่ผลิตอินซูลินควบคุมน้ำตาล",
+                    organ: "ตับอ่อน",
+                    name: "ตับอ่อน",
+                    description: "ตับอ่อนเป็นอวัยวะที่ผลิตเอนไซม์และฮอร์โมนอินซูลิน เพื่อควบคุมระดับน้ำตาลในเลือด"
+                },
+                {
+                    quest: "ขุดหาอวัยวะที่ทำหน้าที่กรองเลือด",
+                    organ: "ไต",
+                    name: "ไต",
+                    description: "ไตเป็นอวัยวะที่ทำหน้าที่กรองเลือด ขับถ่ายของเสีย และควบคุมสมดุลน้ำในร่างกาย"
+                }
+            ]
+        };
+
+        // อวัยวะอื่นๆ ที่อาจพบในดิน (ไม่ใช่เควสหลัก)
+        const otherOrgans = [
+            {
+                organ: "👁️",
+                name: "ตา",
+                description: "ตาเป็นอวัยวะรับรู้แสง ทำหน้าที่ในการมองเห็นและส่งสัญญาณไปยังสมอง"
+            },
+            {
+                organ: "👂",
+                name: "หู",
+                description: "หูเป็นอวัยวะรับรู้เสียง ทำหน้าที่ในการได้ยินและรักษาสมดุลของร่างกาย"
+            },
+            {
+                organ: "👃",
+                name: "จมูก",
+                description: "จมูกเป็นอวัยวะรับรู้กลิ่นและเป็นทางผ่านของอากาศในการหายใจ"
+            },
+            {
+                organ: "🦷",
+                name: "ฟัน",
+                description: "ฟันทำหน้าที่ในการบดเคี้ยวอาหารและช่วยในการออกเสียงพูด"
+            },
+            {
+                organ: "🦴",
+                name: "กระดูก",
+                description: "กระดูกเป็นโครงสร้างหลักของร่างกาย ทำหน้าที่ปกป้องอวัยวะภายในและช่วยในการเคลื่อนไหว"
+            },
+            {
+                organ: "💪",
+                name: "กล้ามเนื้อ",
+                description: "กล้ามเนื้อทำหน้าที่ในการเคลื่อนไหวร่างกายและสร้างความร้อนให้ร่างกาย"
+            },
+            {
+                organ: "🩸",
+                name: "เลือด",
+                description: "เลือดทำหน้าที่ขนส่งออกซิเจน สารอาหาร และฮอร์โมนไปยังส่วนต่างๆ ของร่างกาย"
+            },
+            {
+                 organ: "🧬",
+                name: "ดีเอ็นเอ",
+                description: "ดีเอ็นเอเป็นสารพันธุกรรมที่กำหนดลักษณะและหน้าที่ของเซลล์ในร่างกาย"
+            }
+        ];
+
+        function startTreasureHunt(difficulty) {
+            document.getElementById('treasure-start').classList.add('hidden');
+            document.getElementById('treasure-play').classList.remove('hidden');
+            
+            treasureScore = 0;
+            treasureLives = 3;
+            treasureGameActive = true;
+            dugCells = 0;
+            
+            // เลือกเควสแบบสุ่ม
+            quests = [...organQuests[difficulty]];
+            currentQuest = quests[Math.floor(Math.random() * quests.length)];
+            
+            updateTreasureDisplay();
+            createTreasureGrid();
+        }
+
+        function showTreasureStart() {
+            document.getElementById('treasure-play').classList.add('hidden');
+            document.getElementById('treasure-start').classList.remove('hidden');
+            treasureGameActive = false;
+        }
+
+        function createTreasureGrid() {
+            const gameArea = document.getElementById('treasure-game');
+            gameArea.innerHTML = '';
+            
+            // สร้างตาราง 8x8
+            const grid = document.createElement('div');
+            grid.className = 'treasure-grid';
+            
+            // สุ่มตำแหน่งสมบัติหลัก (อวัยวะตามเควส)
+            const treasurePosition = Math.floor(Math.random() * 64);
+            
+            // สุ่มตำแหน่งอวัยวะอื่นๆ (ไม่ใช่เควสหลัก)
+            const otherOrganPositions = [];
+            const numOtherOrgans = 3; // มีอวัยวะอื่นๆ 3 ชิ้น
+            for (let i = 0; i < numOtherOrgans; i++) {
+                let pos;
+                do {
+                    pos = Math.floor(Math.random() * 64);
+                } while (pos === treasurePosition || otherOrganPositions.includes(pos));
+                otherOrganPositions.push(pos);
+            }
+            
+            // สุ่มตำแหน่งหิน (ไม่สามารถขุดได้)
+            const rockPositions = [];
+            const numRocks = 6; // ลดหินลงเพราะมีอวัยวะอื่นๆ เพิ่ม
+            for (let i = 0; i < numRocks; i++) {
+                let pos;
+                do {
+                    pos = Math.floor(Math.random() * 64);
+                } while (pos === treasurePosition || otherOrganPositions.includes(pos) || rockPositions.includes(pos));
+                rockPositions.push(pos);
+            }
+            
+            for (let i = 0; i < 64; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'treasure-cell';
+                cell.dataset.index = i;
+                
+                if (i === treasurePosition) {
+                    cell.dataset.treasure = 'true';
+                    cell.dataset.treasureType = 'main';
+                } else if (otherOrganPositions.includes(i)) {
+                    cell.dataset.treasure = 'true';
+                    cell.dataset.treasureType = 'other';
+                    // สุ่มอวัยวะอื่นๆ
+                    const randomOrgan = otherOrgans[Math.floor(Math.random() * otherOrgans.length)];
+                    cell.dataset.organName = randomOrgan.name;
+                    cell.dataset.organDescription = randomOrgan.description;
+                    cell.dataset.organIcon = randomOrgan.organ;
+                } else if (rockPositions.includes(i)) {
+                    cell.classList.add('rock');
+                }
+                
+                cell.addEventListener('click', () => digCell(i));
+                grid.appendChild(cell);
+            }
+            
+            gameArea.appendChild(grid);
+        }
+
+        function digCell(index) {
+            if (!treasureGameActive) return;
+            
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            if (!cell || cell.classList.contains('dug') || cell.classList.contains('rock')) {
+                return;
+            }
+            
+            dugCells++;
+            
+            if (cell.dataset.treasure === 'true') {
+                if (cell.dataset.treasureType === 'main') {
+                    // พบสมบัติหลัก (อวัยวะตามเควส)!
+                    cell.classList.add('found');
+                    // ใช้รูปภาพสำหรับตับ แทนไอคอนอีโมจิ
+                    let displayHtml;
+                    if (currentQuest && currentQuest.name === 'ตับ') {
+                        const liverImageUrl = 'http://googleusercontent.com/image_generation_content/1';
+                        displayHtml = `<img src="${liverImageUrl}" alt="ตับ" style="width: 3rem; height: 3rem; object-fit: contain; border-radius: 0.25rem;" />`;
+                    } else {
+                        displayHtml = currentQuest.organ;
+                    }
+                    cell.innerHTML = displayHtml;
+                    cell.dataset.displayHtml = displayHtml;
+                    
+                    // แสดงเตือนก่อน
+                    showTreasureWarning(cell, 'main', currentQuest.name, currentQuest.description, 100);
+                    
+                } else if (cell.dataset.treasureType === 'other') {
+                    // พบอวัยวะอื่นๆ (ไม่ใช่เควสหลัก)
+                    cell.classList.add('found');
+                    cell.innerHTML = cell.dataset.organIcon;
+                    cell.dataset.displayHtml = cell.dataset.organIcon;
+                    
+                    // แสดงเตือนก่อน
+                    showTreasureWarning(cell, 'other', cell.dataset.organName, cell.dataset.organDescription, 'life');
+                }
+                
+            } else {
+                // ขุดดินเปล่า
+                cell.classList.add('dug');
+                cell.textContent = '🌱';
+                
+                // ลดคะแนนเล็กน้อย
+                treasureScore = Math.max(0, treasureScore - 5);
+                
+                // ตรวจสอบว่าขุดครบทุกช่องหรือยัง
+                if (dugCells >= totalCells - 6) { // หักหินและอวัยวะอื่นๆ ออก
+                    alert('เกมจบ! คุณขุดครบทุกช่องแล้ว\nคะแนน: ' + treasureScore);
+                    showTreasureStart();
+                }
+            }
+            
+            updateTreasureDisplay();
+        }
+        
+        function showTreasureWarning(cell, type, organName, organDescription, scoreChange) {
+             // สร้างป๊อปอัพเตือนแบบสวยงาม
+            const warningPopup = document.createElement('div');
+            warningPopup.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                 background: linear-gradient(135deg, ${type === 'main' ? 'rgba(254, 243, 199, 0.95)' : 'rgba(254, 226, 226, 0.95)'}, ${type === 'main' ? 'rgba(245, 158, 11, 0.9)' : 'rgba(239, 68, 68, 0.9)'});
+                 backdrop-filter: blur(20px);
+                 padding: 3rem;
+                 border-radius: 2rem;
+                 box-shadow: 
+                     0 25px 50px rgba(0,0,0,0.3),
+                     0 0 0 1px rgba(255,255,255,0.2);
+                z-index: 1000;
+                text-align: center;
+                 max-width: 400px;
+                border: 3px solid ${type === 'main' ? '#f59e0b' : '#ef4444'};
+                 animation: popupAppear 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+                 position: relative;
+                 overflow: hidden;
+            `;
+            
+            const warningIcon = type === 'main' ? '🎯' : '⚠️';
+            const warningMessage = type === 'main' 
+                ? `ขุดพบ ${organName}!`
+                : `ขุดพบ ${organName}!`;
+            
+            const displayContent = cell.dataset.displayHtml || cell.textContent;
+            warningPopup.innerHTML = `
+                 <div style="
+                     font-size: 5rem; 
+                     margin-bottom: 1.5rem; 
+                     animation: pulse 2s infinite;
+                     filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+                 ">${warningIcon}</div>
+                 <div style="
+                     font-size: 4rem; 
+                     margin: 1.5rem 0; 
+                     animation: pulse 1.5s infinite;
+                     filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+                 ">${displayContent}</div>
+                 <h3 style="
+                     color: ${type === 'main' ? '#92400e' : '#dc2626'}; 
+                     margin-bottom: 2rem; 
+                     font-size: 1.8rem; 
+                     font-weight: 700;
+                     text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                 ">${warningMessage}</h3>
+                <button id="continue-btn" style="
+                     background: linear-gradient(135deg, ${type === 'main' ? '#f59e0b' : '#ef4444'}, ${type === 'main' ? '#d97706' : '#dc2626'});
+                    color: white;
+                     padding: 1.2rem 2.5rem;
+                    border: none;
+                     border-radius: 1rem;
+                    cursor: pointer;
+                     font-weight: 700;
+                     font-size: 1.2rem;
+                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    animation: pulse 1s infinite;
+                     box-shadow: 0 8px 25px rgba(${type === 'main' ? '245, 158, 11' : '239, 68, 68'}, 0.4);
+                     position: relative;
+                     overflow: hidden;
+                " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    เลือกการเก็บ
+                </button>
+            `;
+            
+            document.body.appendChild(warningPopup);
+            
+            // เพิ่ม event listener
+            document.getElementById('continue-btn').addEventListener('click', () => {
+                document.body.removeChild(warningPopup);
+                // แสดงตัวเลือกเก็บหรือไม่เก็บหลังจากเตือน
+                setTimeout(() => {
+                    showCollectChoice(cell, type, organName, organDescription, scoreChange);
+                }, 300);
+            });
+        }
+        
+                 function showCollectChoice(cell, type, organName, organDescription, scoreChange) {
+              // สร้างป๊อปอัพให้เลือกเก็บหรือไม่เก็บแบบสวยงาม
+             const popup = document.createElement('div');
+             popup.style.cssText = `
+                 position: fixed;
+                 top: 50%;
+                 left: 50%;
+                 transform: translate(-50%, -50%);
+                  background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(248,250,252,0.95));
+                  backdrop-filter: blur(20px);
+                  padding: 3rem;
+                  border-radius: 2rem;
+                  box-shadow: 
+                     0 25px 50px rgba(0,0,0,0.3),
+                     0 0 0 1px rgba(255,255,255,0.2);
+                 z-index: 1000;
+                 text-align: center;
+                  max-width: 450px;
+                  border: 2px solid rgba(255,255,255,0.3);
+                  animation: popupAppear 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+                  position: relative;
+                  overflow: hidden;
+             `;
+             
+             const title = type === 'main' ? '🎯 เลือกการเก็บอวัยวะ' : '⚠️ เลือกการเก็บอวัยวะ';
+             
+             const selectionDisplay = cell.dataset.displayHtml || cell.textContent;
+             popup.innerHTML = `
+                  <h3 style="
+                      background: linear-gradient(135deg, #4a5568, #2d3748);
+                      -webkit-background-clip: text;
+                      -webkit-text-fill-color: transparent;
+                      background-clip: text;
+                      font-size: 1.8rem;
+                      font-weight: 700;
+                      margin-bottom: 2rem;
+                      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                  ">${title}</h3>
+                  <div style="
+                      font-size: 4rem; 
+                      margin: 2rem 0; 
+                      animation: pulse 1.5s infinite;
+                      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+                  ">${selectionDisplay}</div>
+                  <h4 style="
+                      color: #2d3748; 
+                      margin-bottom: 2rem; 
+                      font-size: 1.5rem;
+                      font-weight: 600;
+                      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+                  ">${organName}</h4>
+                  
+                  <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+                     <button id="collect-btn" style="
+                          background: linear-gradient(135deg, ${type === 'main' ? '#48bb78' : '#e53e3e'}, ${type === 'main' ? '#38a169' : '#dc2626'});
+                         color: white;
+                          padding: 1rem 2rem;
+                         border: none;
+                          border-radius: 1rem;
+                         cursor: pointer;
+                          font-weight: 700;
+                          font-size: 1.1rem;
+                          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                          box-shadow: 0 8px 25px rgba(${type === 'main' ? '72, 187, 120' : '229, 62, 62'}, 0.4);
+                          position: relative;
+                          overflow: hidden;
+                          min-width: 120px;
+                     " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">เก็บ</button>
+                     <button id="skip-btn" style="
+                          background: linear-gradient(135deg, #718096, #4a5568);
+                         color: white;
+                          padding: 1rem 2rem;
+                         border: none;
+                          border-radius: 1rem;
+                         cursor: pointer;
+                          font-weight: 700;
+                          font-size: 1.1rem;
+                          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                          box-shadow: 0 8px 25px rgba(113, 128, 150, 0.4);
+                          position: relative;
+                          overflow: hidden;
+                          min-width: 120px;
+                     " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">ไม่เก็บ</button>
+                 </div>
+             `;
+            
+            document.body.appendChild(popup);
+            
+            // เพิ่ม event listeners
+            document.getElementById('collect-btn').addEventListener('click', () => {
+                 collectTreasure(cell, type, type === 'main' ? scoreChange : 'life');
+                document.body.removeChild(popup);
+            });
+            
+            document.getElementById('skip-btn').addEventListener('click', () => {
+                skipTreasure(cell);
+                document.body.removeChild(popup);
+            });
+        }
+        
+        function collectTreasure(cell, type, scoreChange) {
+            if (type === 'main') {
+                // เก็บอวัยวะตามเควส - เพิ่มคะแนนและเกมจบ
+                treasureScore += scoreChange;
+                showOrganInfo();
+                setTimeout(() => {
+                    alert(`ยินดีด้วย! คุณขุดพบและเก็บ ${cell.dataset.organName || currentQuest.name}!\nคะแนน: ${treasureScore}`);
+                    showTreasureStart();
+                }, 1000);
+            } else {
+                // เก็บอวัยวะอื่น - ลดชีวิตลง 1 แทนการลดคะแนน
+                treasureLives--;
+                
+                // ตรวจสอบว่าชีวิตหมดหรือไม่
+                if (treasureLives <= 0) {
+                    setTimeout(() => {
+                        alert(`ชีวิตหมด! เกมจบ!\nคะแนนสุดท้าย: ${treasureScore}`);
+                        showTreasureStart();
+                    }, 500);
+                } else {
+                    // แสดงข้อมูลและแจ้งเตือน
+                showOtherOrganInfo(cell.dataset.organName, cell.dataset.organDescription);
+                setTimeout(() => {
+                        alert(`คุณเก็บ ${cell.dataset.organName} แต่ไม่ใช่เควสที่ต้องการ!\nเสียชีวิต 1 ดวง\nชีวิตที่เหลือ: ${treasureLives}\nคะแนน: ${treasureScore}`);
+                }, 500);
+                }
+            }
+            
+            updateTreasureDisplay();
+        }
+        
+        function skipTreasure(cell) {
+            // ไม่เก็บ - เปลี่ยนกลับเป็นดินเปล่า
+            cell.classList.remove('found');
+            cell.classList.add('dug');
+            cell.textContent = '🌱';
+            
+            // ไม่ได้คะแนนหรือเสียคะแนน
+            alert('คุณเลือกไม่เก็บอวัยวะนี้\nคะแนนไม่เปลี่ยนแปลง');
+            updateTreasureDisplay();
+        }
+        
+        function showOrganInfo() {
+            document.getElementById('organ-name').textContent = currentQuest.name;
+            document.getElementById('organ-description').textContent = currentQuest.description;
+            document.getElementById('treasure-info').classList.remove('hidden');
+        }
+        
+        function showOtherOrganInfo(organName, organDescription) {
+            document.getElementById('organ-name').textContent = organName;
+            document.getElementById('organ-description').textContent = organDescription;
+            document.getElementById('treasure-info').classList.remove('hidden');
+        }
+        
+        function closeTreasureInfo() {
+            document.getElementById('treasure-info').classList.add('hidden');
+        }
+        
+                 function updateTreasureDisplay() {
+             const scoreElement = document.getElementById('treasure-score');
+             const livesElement = document.getElementById('treasure-lives');
+             const questElement = document.getElementById('treasure-quest');
+             const heartsElement = document.getElementById('treasure-hearts');
+             
+             // อัปเดตคะแนนพร้อมเอฟเฟกต์
+             scoreElement.textContent = treasureScore;
+             if (treasureScore < 0) {
+                 scoreElement.style.color = '#FF6B6B';
+                 scoreElement.style.fontWeight = 'bold';
+             } else {
+                 scoreElement.style.color = 'white';
+                 scoreElement.style.fontWeight = 'normal';
+             }
+             
+             // อัปเดตชีวิต
+             livesElement.textContent = treasureLives;
+             
+             // อัปเดตหัวใจชีวิต - แสดงตามจำนวนชีวิตที่เหลือเท่านั้น
+             heartsElement.innerHTML = '';
+             for (let i = 0; i < treasureLives; i++) {
+                 const heart = document.createElement('span');
+                 heart.className = 'heart';
+                 heart.textContent = '❤️';
+                 heartsElement.appendChild(heart);
+             }
+             
+             questElement.textContent = currentQuest ? currentQuest.quest : '-';
+         }
+
+
+
+
+
+
+
+
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Runner Game
+        let runnerScore = 0;
+        let runnerLives = 3;
+        let runnerDistance = 0;
+        let runnerGameActive = false;
+        let runnerGameLoop;
+        let isJumping = false;
+        let obstacles = [];
+        let gameSpeed = 2;
+
+        const diseaseEmojis = ['🦠', '🦠', '🦠', '🦠', '🦠'];
+        const organEmojis = ['❤️', '🫁', '🧠', 'ตับ', 'ไต'];
+
+        function startRunnerGame(difficulty) {
+            document.getElementById('runner-start').classList.add('hidden');
+            document.getElementById('runner-play').classList.remove('hidden');
+            
+            // ตั้งค่าตามระดับความยาก
+            const difficultySettings = {
+                easy: { lives: 3, speed: 1.5 },
+                medium: { lives: 2, speed: 2 },
+                hard: { lives: 1, speed: 2.5 }
+            };
+            
+            const settings = difficultySettings[difficulty];
+            runnerLives = settings.lives;
+            gameSpeed = settings.speed;
+            runnerScore = 0;
+            runnerDistance = 0;
+            runnerGameActive = true;
+            obstacles = [];
+            
+            updateRunnerDisplay();
+            startRunnerGameLoop();
+            
+            // เพิ่ม event listeners
+            document.addEventListener('keydown', handleKeyPress);
+            document.getElementById('runner-game').addEventListener('click', handleClick);
+        }
+
+        function showRunnerStart() {
+            document.getElementById('runner-play').classList.add('hidden');
+            document.getElementById('runner-start').classList.remove('hidden');
+            stopRunnerGame();
+        }
+
+        function handleKeyPress(event) {
+            if (event.code === 'Space' && !isJumping && runnerGameActive) {
+                event.preventDefault();
+                jump();
+            }
+        }
+
+        function handleClick() {
+            if (!isJumping && runnerGameActive) {
+                jump();
+            }
+        }
+
+        function jump() {
+            if (isJumping) return;
+            
+            isJumping = true;
+            const player = document.getElementById('runner-player');
+            player.classList.add('jumping');
+            
+            setTimeout(() => {
+                player.classList.remove('jumping');
+                isJumping = false;
+            }, 600);
+        }
+
+        function startRunnerGameLoop() {
+            runnerGameLoop = setInterval(() => {
+                if (!runnerGameActive) return;
+                
+                runnerDistance += 1;
+                runnerScore += 1;
+                
+                // สร้างอุปสรรคและอวัยวะ
+                if (Math.random() < 0.02) {
+                    createObstacle();
+                }
+                
+                // เคลื่อนย้ายอุปสรรค
+                moveObstacles();
+                
+                // ตรวจสอบการชน
+                checkCollisions();
+                
+                updateRunnerDisplay();
+            }, 50);
+        }
+
+        function createObstacle() {
+            const obstacle = document.createElement('div');
+            const isDisease = Math.random() < 0.7; // 70% เป็นโรค, 30% เป็นอวัยวะ
+            
+            if (isDisease) {
+                obstacle.className = 'runner-obstacle disease';
+                obstacle.textContent = diseaseEmojis[Math.floor(Math.random() * diseaseEmojis.length)];
+            } else {
+                obstacle.className = 'runner-obstacle organ';
+                obstacle.textContent = organEmojis[Math.floor(Math.random() * organEmojis.length)];
+            }
+            
+            obstacle.style.animationDuration = `${gameSpeed}s`;
+            document.getElementById('runner-game').appendChild(obstacle);
+            obstacles.push(obstacle);
+        }
+
+        function moveObstacles() {
+            obstacles.forEach((obstacle, index) => {
+                const rect = obstacle.getBoundingClientRect();
+                if (rect.right < 0) {
+                    obstacle.remove();
+                    obstacles.splice(index, 1);
+                }
+            });
+        }
+
+        function checkCollisions() {
+            const player = document.getElementById('runner-player');
+            const playerRect = player.getBoundingClientRect();
+            
+            obstacles.forEach((obstacle, index) => {
+                const obstacleRect = obstacle.getBoundingClientRect();
+                
+                if (playerRect.left < obstacleRect.right &&
+                    playerRect.right > obstacleRect.left &&
+                    playerRect.top < obstacleRect.bottom &&
+                    playerRect.bottom > obstacleRect.top) {
+                    
+                    if (obstacle.classList.contains('disease')) {
+                        // ชนโรค - เสียชีวิต
+                        runnerLives--;
+                        obstacle.remove();
+                        obstacles.splice(index, 1);
+                        
+                        if (runnerLives <= 0) {
+                            gameOver();
+                            return;
+                        }
+                    } else if (obstacle.classList.contains('organ')) {
+                        // เก็บอวัยวะ - เพิ่มคะแนน
+                        runnerScore += 50;
+                        obstacle.remove();
+                        obstacles.splice(index, 1);
+                    }
+                }
+            });
+        }
+
+        function gameOver() {
+            runnerGameActive = false;
+            stopRunnerGame();
+            
+            setTimeout(() => {
+                alert(`เกมจบ!\nคะแนน: ${runnerScore}\nระยะทาง: ${runnerDistance}m`);
+                showRunnerStart();
+            }, 500);
+        }
+
+        function stopRunnerGame() {
+            clearInterval(runnerGameLoop);
+            document.removeEventListener('keydown', handleKeyPress);
+            
+            // ลบอุปสรรคทั้งหมด
+            obstacles.forEach(obstacle => obstacle.remove());
+            obstacles = [];
+        }
+
+        function updateRunnerDisplay() {
+            document.getElementById('runner-score').textContent = runnerScore;
+            document.getElementById('runner-lives').textContent = runnerLives;
+            document.getElementById('runner-distance').textContent = runnerDistance;
+            
+            // อัปเดตหัวใจชีวิต
+            const heartsElement = document.getElementById('runner-hearts');
+            heartsElement.innerHTML = '';
+            for (let i = 0; i < runnerLives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart';
+                heart.textContent = '❤️';
+                heartsElement.appendChild(heart);
+            }
+            
+            // อัปเดตสถิติในโหมดเต็มหน้าจอด้วย
+            updateFullscreenStats();
+        }
+
+        function updateFullscreenStats() {
+            const fsScore = document.getElementById('fs-score');
+            const fsDistance = document.getElementById('fs-distance');
+            const fsLives = document.getElementById('fs-lives');
+            const fsHearts = document.getElementById('fs-hearts');
+            
+            if (fsScore && fsDistance && fsLives && fsHearts) {
+                fsScore.textContent = runnerScore;
+                fsDistance.textContent = runnerDistance + 'm';
+                fsLives.textContent = runnerLives;
+                
+                // อัปเดตหัวใจชีวิต
+                fsHearts.innerHTML = '';
+                for (let i = 0; i < runnerLives; i++) {
+                    const heart = document.createElement('span');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️';
+                    fsHearts.appendChild(heart);
+                }
+            }
+        }
+
+        function toggleFullscreen() {
+            const runnerGame = document.getElementById('runner-game');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenStats = document.getElementById('fullscreen-stats');
+            
+            if (!document.fullscreenElement) {
+                // เข้าสู่โหมดเต็มหน้าจอ
+                if (runnerGame.requestFullscreen) {
+                    runnerGame.requestFullscreen();
+                } else if (runnerGame.webkitRequestFullscreen) {
+                    runnerGame.webkitRequestFullscreen();
+                } else if (runnerGame.msRequestFullscreen) {
+                    runnerGame.msRequestFullscreen();
+                }
+                
+                runnerGame.classList.add('fullscreen');
+                fullscreenStats.classList.remove('hidden');
+                fullscreenBtn.textContent = '⛶';
+                fullscreenBtn.title = 'ออกจากโหมดเต็มหน้าจอ';
+                
+                // อัปเดตสถิติในโหมดเต็มหน้าจอ
+                updateFullscreenStats();
+            } else {
+                // ออกจากโหมดเต็มหน้าจอ
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                
+                runnerGame.classList.remove('fullscreen');
+                fullscreenStats.classList.add('hidden');
+                fullscreenBtn.textContent = '⛶';
+                fullscreenBtn.title = 'โหมดเต็มหน้าจอ';
+            }
+        }
+
+        // เพิ่ม event listener สำหรับ F11 key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F11' && runnerGameActive) {
+                event.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        // ตรวจสอบการเปลี่ยนแปลงโหมดเต็มหน้าจอ
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('msfullscreenchange', handleFullscreenChange);
+
+        function handleFullscreenChange() {
+            const runnerGame = document.getElementById('runner-game');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fullscreenStats = document.getElementById('fullscreen-stats');
+            
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                // ออกจากโหมดเต็มหน้าจอ
+                runnerGame.classList.remove('fullscreen');
+                fullscreenStats.classList.add('hidden');
+                fullscreenBtn.textContent = '⛶';
+                fullscreenBtn.title = 'โหมดเต็มหน้าจอ';
+            }
+        }
+
+        // Favorite Organ Game
+        const organData = {
+            heart: {
+                name: 'หัวใจ',
+                icon: '❤️',
+                personality: 'คุณเป็นคนที่มีความรักและความห่วงใยต่อผู้อื่นสูง เป็นคนใจดี มีความเห็นอกเห็นใจ และมักจะช่วยเหลือคนอื่นก่อนเสมอ คุณมีความอดทนและความมุ่งมั่นในการทำสิ่งต่างๆ ให้สำเร็จ',
+                compatibility: {
+                    brain: { level: 'high', text: 'สมอง - เข้ากันได้ดีมาก' },
+                    lungs: { level: 'high', text: 'ปอด - เข้ากันได้ดีมาก' },
+                    liver: { level: 'medium', text: 'ตับ - เข้ากันได้ปานกลาง' },
+                    kidney: { level: 'medium', text: 'ไต - เข้ากันได้ปานกลาง' },
+                    stomach: { level: 'low', text: 'กระเพาะอาหาร - เข้ากันได้น้อย' }
+                },
+                funFacts: 'หัวใจของมนุษย์เต้นประมาณ 100,000 ครั้งต่อวัน และสูบฉีดเลือดประมาณ 7,500 ลิตรต่อวัน!'
+            },
+            brain: {
+                name: 'สมอง',
+                icon: '🧠',
+                personality: 'คุณเป็นคนที่มีความคิดสร้างสรรค์และมีความฉลาดสูง ชอบเรียนรู้สิ่งใหม่ๆ และมักจะคิดวิเคราะห์ปัญหาอย่างละเอียด คุณมีความคิดริเริ่มและชอบแก้ไขปัญหาที่ซับซ้อน',
+                compatibility: {
+                    heart: { level: 'high', text: 'หัวใจ - เข้ากันได้ดีมาก' },
+                    lungs: { level: 'medium', text: 'ปอด - เข้ากันได้ปานกลาง' },
+                    liver: { level: 'high', text: 'ตับ - เข้ากันได้ดีมาก' },
+                    kidney: { level: 'medium', text: 'ไต - เข้ากันได้ปานกลาง' },
+                    stomach: { level: 'low', text: 'กระเพาะอาหาร - เข้ากันได้น้อย' }
+                },
+                funFacts: 'สมองของมนุษย์ใช้พลังงานประมาณ 20% ของพลังงานทั้งหมดในร่างกาย และมีเซลล์ประสาทมากกว่า 86 พันล้านเซลล์!'
+            },
+            lungs: {
+                name: 'ปอด',
+                icon: '🫁',
+                personality: 'คุณเป็นคนที่มีความอิสระและชอบการผจญภัย ชอบการเดินทางและพบเจอสิ่งใหม่ๆ คุณมีความคิดเปิดกว้างและยืดหยุ่น สามารถปรับตัวเข้ากับสถานการณ์ต่างๆ ได้ดี',
+                compatibility: {
+                    heart: { level: 'high', text: 'หัวใจ - เข้ากันได้ดีมาก' },
+                    brain: { level: 'medium', text: 'สมอง - เข้ากันได้ปานกลาง' },
+                    liver: { level: 'medium', text: 'ตับ - เข้ากันได้ปานกลาง' },
+                    kidney: { level: 'high', text: 'ไต - เข้ากันได้ดีมาก' },
+                    stomach: { level: 'medium', text: 'กระเพาะอาหาร - เข้ากันได้ปานกลาง' }
+                },
+                funFacts: 'ปอดของมนุษย์มีพื้นที่ผิวรวมเทียบเท่าฟุตบอล 1 สนาม และหายใจประมาณ 25,000 ครั้งต่อวัน!'
+            },
+            liver: {
+                name: 'ตับ',
+                icon: 'ตับ',
+                personality: 'คุณเป็นคนที่มีความรับผิดชอบสูงและเป็นที่พึ่งพาได้ ชอบการทำงานที่เป็นระบบและมีระเบียบ คุณมีความอดทนและสามารถจัดการกับปัญหายากๆ ได้ดี',
+                compatibility: {
+                    heart: { level: 'medium', text: 'หัวใจ - เข้ากันได้ปานกลาง' },
+                    brain: { level: 'high', text: 'สมอง - เข้ากันได้ดีมาก' },
+                    stomach: { level: 'high', text: 'กระเพาะอาหาร - เข้ากันได้ดีมาก' },
+                    kidney: { level: 'high', text: 'ไต - เข้ากันได้ดีมาก' }
+                },
+                funFacts: 'ตับเป็นอวัยวะที่ใหญ่ที่สุดในร่างกาย และสามารถซ่อมแซมตัวเองได้ถึง 75% เมื่อได้รับบาดเจ็บ!'
+            },
+            kidney: {
+                name: 'ไต',
+                icon: 'ไต',
+                personality: 'คุณเป็นคนที่มีความสมดุลและความยุติธรรมสูง ชอบการทำงานที่เป็นทีมและมีความร่วมมือกัน คุณมีความคิดที่เป็นกลางและมักจะเป็นคนกลางในการแก้ไขปัญหา',
+                compatibility: {
+                    heart: { level: 'medium', text: 'หัวใจ - เข้ากันได้ปานกลาง' },
+                    brain: { level: 'medium', text: 'สมอง - เข้ากันได้ปานกลาง' },
+                    lungs: { level: 'high', text: 'ปอด - เข้ากันได้ดีมาก' },
+                    liver: { level: 'high', text: 'ตับ - เข้ากันได้ดีมาก' },
+                    stomach: { level: 'medium', text: 'กระเพาะอาหาร - เข้ากันได้ปานกลาง' }
+                },
+                funFacts: 'ไตกรองเลือดประมาณ 200 ลิตรต่อวัน และผลิตปัสสาวะประมาณ 2 ลิตรต่อวัน!'
+            },
+            stomach: {
+                name: 'กระเพาะอาหาร',
+                icon: '🫀',
+                personality: 'คุณเป็นคนที่มีความกระตือรือร้นและชอบการเปลี่ยนแปลง ชอบการทดลองและลองสิ่งใหม่ๆ คุณมีความคิดสร้างสรรค์และมักจะมีไอเดียแปลกใหม่เสมอ',
+                compatibility: {
+                    heart: { level: 'low', text: 'หัวใจ - เข้ากันได้น้อย' },
+                    brain: { level: 'low', text: 'สมอง - เข้ากันได้น้อย' },
+                    lungs: { level: 'medium', text: 'ปอด - เข้ากันได้ปานกลาง' },
+                    liver: { level: 'high', text: 'ตับ - เข้ากันได้ดีมาก' },
+                    kidney: { level: 'medium', text: 'ไต - เข้ากันได้ปานกลาง' }
+                },
+                funFacts: 'กระเพาะอาหารผลิตกรดไฮโดรคลอริกที่แรงพอที่จะละลายโลหะบางชนิดได้ และย่อยอาหารประมาณ 2-6 ชั่วโมง!'
+            }
+        };
+
+        function selectOrgan(organType) {
+            const organ = organData[organType];
+            
+            // แสดงผลลัพธ์
+            document.getElementById('selected-organ-name').textContent = organ.name;
+            document.getElementById('organ-display').textContent = organ.icon;
+            document.getElementById('personality-text').textContent = organ.personality;
+            document.getElementById('fun-facts-text').textContent = organ.funFacts;
+            
+            // สร้างตารางความเข้ากันได้
+            const compatibilityGrid = document.getElementById('compatibility-grid');
+            compatibilityGrid.innerHTML = '';
+            
+            Object.entries(organ.compatibility).forEach(([key, value]) => {
+                const item = document.createElement('div');
+                item.className = `compatibility-item ${value.level}`;
+                item.textContent = value.text;
+                compatibilityGrid.appendChild(item);
+            });
+            
+            // ซ่อนหน้าจอเริ่มต้นและแสดงผลลัพธ์
+            document.getElementById('favorite-start').classList.add('hidden');
+            document.getElementById('favorite-result').classList.remove('hidden');
+        }
+
+        function showFavoriteStart() {
+            document.getElementById('favorite-result').classList.add('hidden');
+            document.getElementById('favorite-start').classList.remove('hidden');
+        }
+
+        function shareResult() {
+            const organName = document.getElementById('selected-organ-name').textContent;
+            const personality = document.getElementById('personality-text').textContent;
+            
+            const shareText = `ฉันเลือกอวัยวะที่ชอบที่สุด: ${organName}\n\nบุคลิกภาพของฉัน:\n${personality}\n\nลองเล่นเกมเลือกอวัยวะที่ชอบได้ที่ มินิเกมร่างกายมนุษย์! 💖`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ผลลัพธ์เกมเลือกอวัยวะที่ชอบ',
+                    text: shareText
+                });
+            } else {
+                // Fallback สำหรับเบราว์เซอร์ที่ไม่รองรับ Web Share API
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('คัดลอกผลลัพธ์ไปยังคลิปบอร์ดแล้ว! 📋');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
